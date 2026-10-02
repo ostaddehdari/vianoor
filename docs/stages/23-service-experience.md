@@ -1104,3 +1104,45 @@ Checkpoint 1 changes Stage23 source only.
 
 Production routing, Production containers, Production databases and
 external payment configuration remain unchanged.
+
+<!-- WORK23_5_CP2_DASHBOARD_SERVICE_LAUNCHER -->
+
+### Checkpoint 2 — Dashboard Service Launcher and Journey Continuity
+
+The Client dashboard now exposes the four principal Stage23 service
+journeys directly from its overview.
+
+The launcher is deliberately implemented as a thin navigation component
+and is rendered only for the `account` workspace.
+
+Direct service entries are:
+
+- scheduled Consultation → `/consultation`;
+- Talk Now / Helpline → `/instant`;
+- Q&A / text consultation entry → `/questions`;
+- Webinar / Events → `/events`.
+
+This complements rather than replaces the existing Client navigation.
+The existing My Services navigation continues to provide account-side
+history and management destinations.
+
+The launcher reuses existing localization copy surfaces and does not
+introduce file-based translations.
+
+Journey continuity remains authoritative in the underlying Stage23
+service experiences:
+
+- Consultation returns to account sessions/bookings after the service
+  journey;
+- Talk Now retains its account Instant continuation;
+- Events retain the user's event workspace continuation;
+- Q&A continues through the existing question and text-consultation
+  experiences.
+
+The launcher uses logical CSS properties for RTL/LTR compatibility,
+provides visible keyboard focus, respects reduced-motion preferences,
+and adapts from four columns on large screens to two columns and then
+one column on smaller screens.
+
+No Booking, Payment, Instant, Messaging, Webinar or Support domain
+contract is changed by Checkpoint 2.

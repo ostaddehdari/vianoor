@@ -37,6 +37,7 @@ import {
   flattenDashboard22Navigation,
 } from './dashboard22-navigation';
 import { DashboardOverview } from './dashboard22-overview';
+import { Dashboard23ServiceLauncher } from './dashboard23-service-launcher';
 import { WebinarWorkspace } from './webinar23-workspace';
 import {
   TalkNowWorkspace,
@@ -1518,6 +1519,12 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
               complete={profile.complete}
             />
           ) : section === '' ? (
+            <>
+              <Dashboard23ServiceLauncher
+                locale={locale}
+                role={role}
+              />
+
             <DashboardOverview
               locale={locale}
               role={role}
@@ -1554,6 +1561,7 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
                   route('events'),
               }}
             />
+            </>
           ) : (
             <section className="user-card">
               <h2>{links.find(([part]) => part === section)?.[1] ?? roleName(locale, role)}</h2>

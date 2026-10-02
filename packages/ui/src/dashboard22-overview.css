@@ -1428,3 +1428,169 @@ a {
   border-color:
     var(--color-border);
 }
+
+/* ==========================================================
+   WORK23_5_CP2_SERVICE_LAUNCHER
+   Client dashboard direct access to Stage23 services
+   ========================================================== */
+
+.dash23-service-launcher {
+  margin-block-end: 22px;
+  padding: clamp(16px, 2vw, 22px);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xs);
+}
+
+.dash23-service-launcher-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-block-end: 15px;
+}
+
+.dash23-service-launcher-heading h2 {
+  margin: 2px 0 0;
+  color: var(--color-ink);
+  font-size: clamp(16px, 1.6vw, 20px);
+  line-height: 1.45;
+}
+
+.dash23-service-launcher-kicker {
+  display: block;
+  color: var(--color-muted);
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.dash23-service-launcher-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(
+        0,
+        1fr
+      )
+    );
+  gap: 10px;
+}
+
+.dash23-service-launcher-card {
+  min-width: 0;
+  min-height: 82px;
+  display: grid;
+  grid-template-columns:
+    auto
+    minmax(
+      0,
+      1fr
+    )
+    auto;
+  align-items: center;
+  gap: 11px;
+  padding: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  color: var(--color-ink);
+  background: var(--color-canvas);
+  text-decoration: none;
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.dash23-service-launcher-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+  color: var(--color-ink);
+  background: var(--color-primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+.dash23-service-launcher-card:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.dash23-service-launcher-card strong {
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dash23-service-launcher-card > .direction-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--color-muted);
+}
+
+.dash23-service-launcher-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.dash23-service-launcher-icon .icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 1180px) {
+  .dash23-service-launcher-grid {
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(
+          0,
+          1fr
+        )
+      );
+  }
+}
+
+@media (max-width: 640px) {
+  .dash23-service-launcher {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .dash23-service-launcher-heading {
+    display: block;
+  }
+
+  .dash23-service-launcher-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .dash23-service-launcher-card {
+    min-height: 68px;
+  }
+
+  .dash23-service-launcher-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash23-service-launcher-card {
+    transition: none;
+  }
+
+  .dash23-service-launcher-card:hover {
+    transform: none;
+  }
+}
