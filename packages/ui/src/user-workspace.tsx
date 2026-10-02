@@ -38,6 +38,7 @@ import {
 } from './dashboard22-navigation';
 import { DashboardOverview } from './dashboard22-overview';
 import { Dashboard23ServiceLauncher } from './dashboard23-service-launcher';
+import { Dashboard23NextAction } from './dashboard23-next-action';
 import { WebinarWorkspace } from './webinar23-workspace';
 import {
   TalkNowWorkspace,
@@ -1520,6 +1521,11 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
             />
           ) : section === '' ? (
             <>
+              <Dashboard23NextAction
+                locale={locale}
+                role={role}
+              />
+
               <Dashboard23ServiceLauncher
                 locale={locale}
                 role={role}

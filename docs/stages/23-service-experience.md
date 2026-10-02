@@ -1146,3 +1146,26 @@ one column on smaller screens.
 
 No Booking, Payment, Instant, Messaging, Webinar or Support domain
 contract is changed by Checkpoint 2.
+
+<!-- WORK23_5_CP3_NEXT_BEST_ACTION -->
+
+### Checkpoint 3 — Contextual Dashboard State and Next Best Action
+
+The Client dashboard now provides a contextual continuation layer above
+the direct Stage23 service launcher.
+
+For the `account` workspace the next action is selected in this order:
+
+1. Future active scheduled booking → continue to its account session.
+2. Otherwise an owned unanswered question → continue to that question.
+3. Otherwise → begin a new consultation.
+
+The component is read-only and consumes the existing Booking and Q&A
+APIs. It does not create, update or delete Booking or Question state.
+
+The contextual detail field is explicitly typed as
+`string | undefined` for compatibility with
+`exactOptionalPropertyTypes`.
+
+No Booking, Payment, Q&A, Instant, Messaging, Webinar or Support
+contract is changed by Checkpoint 3.
