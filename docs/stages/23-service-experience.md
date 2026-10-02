@@ -1205,3 +1205,54 @@ Cross-service mobile and accessibility polish includes:
 
 No Booking, Payment, Q&A, Instant, Messaging, Webinar or Support domain
 contract is modified by Checkpoint 4.
+
+<!-- WORK23_5_FINAL_ACCEPTANCE -->
+
+### Checkpoint 5 — Final Cross-Service UX Acceptance
+
+Final Work23.5 acceptance executed on `2026-10-02T18:12:24+00:00` from source HEAD
+`f3d7989a1aea5d6a8d797c22d78e01569a872e47`.
+
+Validated successfully:
+
+- Home and Services use the first-class Talk Now entry at `/instant`;
+- the transitional `services#talk-now` target is absent;
+- the Client dashboard exposes direct entry to:
+  - scheduled Consultation;
+  - Talk Now / Helpline;
+  - Q&A / text consultation;
+  - Webinar / Events;
+- the direct Service Launcher is restricted to the `account` workspace;
+- the dashboard provides contextual Next Best Action continuity;
+- a future scheduled session takes priority when present;
+- an owned unanswered question is the secondary continuation;
+- a new Consultation is the safe fallback when no continuation exists;
+- Next Best Action remains read-only and does not mutate service state;
+- partial Booking/Q&A API failures do not block the service journey;
+- failure status uses the existing localized `userError` surface;
+- loading state exposes `aria-busy` and polite live-region semantics;
+- mobile/coarse-pointer targets are supported;
+- long translated labels wrap on narrow screens;
+- RTL/LTR logical layout is preserved;
+- keyboard focus is visible;
+- reduced-motion preferences are respected;
+- forced-colors/high-contrast behavior is supported;
+- Consultation returns to account sessions/bookings;
+- Q&A retains its text-consultation bridge;
+- Events retain account-event continuation;
+- Talk Now retains account Instant continuation;
+- existing database-backed localization architecture is preserved;
+- the final Web build completed successfully using the required
+  Node 24 / npm 11 runtime;
+- `package-lock.json` remained unchanged;
+- temporary `node_modules` and build output were removed;
+- all Stage23 Preview runtimes remained running without OOM;
+- Production routing, containers, databases, payment configuration and
+  LiveKit configuration were not modified.
+
+**Work23.5 status: COMPLETE.**
+
+With Work23.5 complete, Stage23 now provides a unified Client service
+experience spanning service discovery, dashboard entry, contextual
+continuation, mobile usability, accessibility and resilient failure
+states without duplicating the authoritative service-domain workflows.
