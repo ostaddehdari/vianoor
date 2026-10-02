@@ -1169,3 +1169,39 @@ The contextual detail field is explicitly typed as
 
 No Booking, Payment, Q&A, Instant, Messaging, Webinar or Support
 contract is changed by Checkpoint 3.
+
+<!-- WORK23_5_CP4_MOBILE_FAILURE_ACCESSIBILITY -->
+
+### Checkpoint 4 — Mobile Accessibility and Failure-State Polish
+
+The unified Client dashboard service layer now handles partial data
+failure without blocking access to services.
+
+The contextual Next Best Action remains read-only and loads Booking and
+Q&A state independently.
+
+If one data source fails:
+
+- the successfully loaded source remains authoritative;
+- the dashboard continues to select the best action from available data;
+- a localized non-blocking status is exposed through the existing
+  `userError` localization surface;
+- the fallback Consultation journey remains available.
+
+While contextual state is loading, the dashboard renders a stable
+accessible placeholder using `aria-busy` and polite live-region
+semantics rather than collapsing the layout.
+
+Cross-service mobile and accessibility polish includes:
+
+- explicit accessible names on service-entry links;
+- touch-friendly minimum target sizes;
+- logical CSS compatible with RTL and LTR;
+- wrapping of long translated labels on narrow displays;
+- visible keyboard focus;
+- reduced-motion handling;
+- forced-colors/high-contrast support;
+- non-blocking partial-failure behavior.
+
+No Booking, Payment, Q&A, Instant, Messaging, Webinar or Support domain
+contract is modified by Checkpoint 4.

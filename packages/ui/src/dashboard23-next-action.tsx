@@ -24,6 +24,10 @@ import {
   usersBase,
 } from './users-client';
 
+import {
+  userError,
+} from './user-profile';
+
 type Props = {
   locale: string;
   role: string;
@@ -115,6 +119,20 @@ export function Dashboard23NextAction({
       false,
     );
 
+  /*
+   * WORK23_5_CP4_FAILURE_STATE
+   *
+   * A partial failure must not block the user's service journey.
+   * The successfully loaded source remains usable.
+   */
+  const [
+    failure,
+    setFailure,
+  ] =
+    useState(
+      '',
+    );
+
   useEffect(
     () => {
       if (
@@ -130,6 +148,14 @@ export function Dashboard23NextAction({
 
       let alive =
         true;
+
+      setReady(
+        false,
+      );
+
+      setFailure(
+        '',
+      );
 
       void Promise.allSettled(
         [
@@ -186,6 +212,27 @@ export function Dashboard23NextAction({
             );
           }
 
+          const rejected =
+            results.find(
+              (
+                result,
+              ) =>
+                result.status ===
+                'rejected',
+            );
+
+          if (
+            rejected?.status ===
+            'rejected'
+          ) {
+            setFailure(
+              userError(
+                rejected.reason,
+                locale,
+              ),
+            );
+          }
+
           setReady(
             true,
           );
@@ -199,6 +246,7 @@ export function Dashboard23NextAction({
     },
     [
       role,
+      locale,
     ],
   );
 
@@ -363,10 +411,39 @@ export function Dashboard23NextAction({
 
   if (
     role !==
-      'account' ||
-    !ready
+    'account'
   ) {
     return null;
+  }
+
+  if (
+    !ready
+  ) {
+    return (
+      <section
+        className="dash23-next-action dash23-next-action-loading"
+        aria-busy="true"
+        aria-live="polite"
+        aria-label={
+          dashboard.quickActions
+        }
+      >
+        <span
+          className="dash23-next-action-skeleton dash23-next-action-skeleton-icon"
+          aria-hidden="true"
+        />
+
+        <span
+          className="dash23-next-action-skeleton dash23-next-action-skeleton-copy"
+          aria-hidden="true"
+        />
+
+        <span
+          className="dash23-next-action-skeleton dash23-next-action-skeleton-action"
+          aria-hidden="true"
+        />
+      </section>
+    );
   }
 
   return (
@@ -380,6 +457,8 @@ export function Dashboard23NextAction({
       aria-label={
         dashboard.quickActions
       }
+      aria-live="polite"
+      aria-busy="false"
     >
       <span className="dash23-next-action-icon">
         <Icon
@@ -407,6 +486,17 @@ export function Dashboard23NextAction({
           <small>
             {
               next.detail
+            }
+          </small>
+        )}
+
+        {failure && (
+          <small
+            className="dash23-next-action-warning"
+            role="status"
+          >
+            {
+              failure
             }
           </small>
         )}

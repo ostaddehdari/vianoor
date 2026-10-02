@@ -1728,3 +1728,154 @@ a {
     height: 38px;
   }
 }
+
+/* ==========================================================
+   WORK23_5_CP4_MOBILE_ACCESSIBILITY
+   Loading, partial failure, touch and accessibility polish
+   ========================================================== */
+
+.dash23-next-action-loading {
+  grid-template-columns:
+    auto
+    minmax(0, 1fr)
+    minmax(92px, 0.24fr);
+}
+
+.dash23-next-action-skeleton {
+  display: block;
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      90deg,
+      var(--color-canvas),
+      var(--color-primary-soft),
+      var(--color-canvas)
+    );
+  background-size: 220% 100%;
+  animation:
+    dash23-loading-pulse
+    1.4s
+    ease-in-out
+    infinite;
+}
+
+.dash23-next-action-skeleton-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.dash23-next-action-skeleton-copy {
+  width: min(280px, 86%);
+  height: 34px;
+}
+
+.dash23-next-action-skeleton-action {
+  width: 100%;
+  height: 40px;
+}
+
+.dash23-next-action-warning {
+  color: var(--color-danger);
+  white-space: normal !important;
+}
+
+.dash23-service-launcher-card,
+.dash23-next-action-link {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dash23-service-launcher-card {
+  scroll-margin-block: 12px;
+}
+
+.dash23-next-action-link {
+  scroll-margin-block: 12px;
+}
+
+@keyframes dash23-loading-pulse {
+  0% {
+    background-position:
+      100% 0;
+  }
+
+  100% {
+    background-position:
+      -120% 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .dash23-service-launcher-card {
+    min-height: 72px;
+  }
+
+  .dash23-next-action-link {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dash23-next-action-loading {
+    grid-template-columns:
+      auto
+      minmax(0, 1fr);
+  }
+
+  .dash23-next-action-skeleton-action {
+    grid-column:
+      1 / -1;
+    width: 100%;
+  }
+}
+
+@media (max-width: 420px) {
+  .dash23-service-launcher-card strong,
+  .dash23-next-action-copy > strong,
+  .dash23-next-action-copy > small {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .dash23-service-launcher-card {
+    min-height: 70px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash23-next-action-skeleton {
+    animation: none;
+  }
+
+  .dash23-service-launcher-card,
+  .dash23-next-action-link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .dash23-service-launcher-card,
+  .dash23-next-action,
+  .dash23-next-action-link,
+  .dash23-service-launcher-icon,
+  .dash23-next-action-icon {
+    border:
+      1px solid
+      CanvasText;
+  }
+
+  .dash23-service-launcher-card:focus-visible,
+  .dash23-next-action-link:focus-visible {
+    outline:
+      3px solid
+      Highlight;
+  }
+
+  .dash23-next-action-skeleton {
+    background:
+      CanvasText;
+  }
+}

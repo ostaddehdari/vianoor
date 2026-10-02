@@ -37,6 +37,13 @@ type ServiceEntry = {
 };
 
 /*
+ * WORK23_5_CP4_MOBILE_ACCESSIBILITY
+ *
+ * Service links expose explicit accessible names while the visible
+ * labels remain authoritative.
+ */
+
+/*
  * WORK23_5_CP2_SERVICE_LAUNCHER
  *
  * This is deliberately a thin navigation layer.
@@ -168,6 +175,9 @@ export function Dashboard23ServiceLauncher({
               }
               data-service-entry={
                 entry.key
+              }
+              aria-label={
+                entry.label
               }
             >
               <span className="dash23-service-launcher-icon">
