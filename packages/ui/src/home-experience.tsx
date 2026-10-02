@@ -145,7 +145,7 @@ const services: {
   {
     key: 'helpline',
     icon: 'phone',
-    path: 'services#talk-now',
+    path: 'instant',
     tone: 'gold',
   },
 ];

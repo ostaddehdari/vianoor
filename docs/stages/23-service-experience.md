@@ -1047,3 +1047,60 @@ Validated successfully:
 - Production safety checks passed; Production remained unchanged.
 
 **Work23.4 status: COMPLETE.**
+
+<!-- WORK23_5_CP1_UNIFIED_SERVICE_ENTRY -->
+
+## Work23.5 — Unified Service Experience
+
+### Checkpoint 1 — Unified Service Entry
+
+Work23.5 provides the final cross-service usability layer of Stage23.
+
+The individual service experiences implemented in Work23.1 through
+Work23.4 remain authoritative:
+
+- scheduled Consultation;
+- Q&A and private text consultation;
+- Webinar / Events;
+- Talk Now / Helpline.
+
+Checkpoint 1 standardizes how users enter those services.
+
+#### Direct Talk Now entry
+
+Home and Services previously retained the transitional target
+`services#talk-now`.
+
+Work23.4 introduced the complete first-class Talk Now experience at
+`/instant`.
+
+Home and Services now route Talk Now directly to the Instant experience.
+
+#### Domain boundaries
+
+This checkpoint changes navigation only.
+
+It does not change:
+
+- Booking availability or lifecycle;
+- Payment contracts;
+- Instant queue or offer states;
+- Expert availability;
+- LiveKit authorization;
+- persistent INSTANT conversations;
+- Support authorization;
+- Webinar behavior.
+
+#### Localization
+
+The existing database-backed localization architecture remains
+authoritative.
+
+No file-based translation architecture is introduced.
+
+#### Production safety
+
+Checkpoint 1 changes Stage23 source only.
+
+Production routing, Production containers, Production databases and
+external payment configuration remain unchanged.

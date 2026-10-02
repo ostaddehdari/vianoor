@@ -64,7 +64,7 @@ const cards = [
     tone:
       'gold',
     path:
-      'services#talk-now',
+      'instant',
   },
 ] as const;
 
