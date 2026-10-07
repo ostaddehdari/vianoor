@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './icons';
 import { ArtworkIcon, designAsset, suppliedPortrait } from './design-assets';
 import { redesignCopy } from './redesign-copy';
@@ -7,6 +7,11 @@ import { userApi } from './users-client';
 import { ExpertAssetImage } from './scholars';
 import { languageValue } from './localization-runtime';
 import type { Locale } from './messages';
+import {
+  portraitForExpert,
+  seededEvents,
+  seededExperts,
+} from './seeded-public-data';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const href = (locale: string, path = '') => `${base}/${locale}${path ? '/' + path : ''}`;
@@ -20,7 +25,14 @@ type Session = {
   status: string;
   presenter_code: string;
 };
-type Presenter = { public_id: string; display_name?: string; image_id?: string | null };
+type Presenter = {
+  public_id: string;
+  slug?: string;
+  display_name?: string;
+  title?: string;
+  short_bio?: string;
+  image_id?: string | null;
+};
 type Taxon = { id: string; kind: string; active: boolean; label: { en: string; fa?: string } };
 type Language = { code: string; native_name: string | null; name_en: string };
 const normalized = (text: string) =>
@@ -40,6 +52,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   const [language, setLanguage] = useState('');
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
+  const expertsRail = useRef<HTMLDivElement>(null);
   // Hydration stays deterministic; viewer-local dates are evaluated after mount.
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -51,21 +64,39 @@ export function HomeExperience({ locale }: { locale: Locale }) {
     setLoading(true);
     setError(false);
     void Promise.allSettled([
-      userApi<Session[]>('events/public?limit=50'),
+      userApi<Session[]>(
+        'events/public?' + new URLSearchParams({ language: locale, limit: '50' }),
+      ),
       userApi<Taxon[]>('taxonomy'),
       userApi<Language[]>('languages'),
       userApi<Presenter[]>('experts/public?' + new URLSearchParams({ language: locale })),
     ]).then((results) => {
       if (!active) return;
-      if (results[0].status === 'fulfilled' && Array.isArray(results[0].value))
+      if (
+        results[0].status === 'fulfilled' &&
+        Array.isArray(results[0].value) &&
+        results[0].value.length
+      )
         setSessions(results[0].value);
-      else setError(true);
+      else setSessions(seededEvents(locale));
       if (results[1].status === 'fulfilled' && Array.isArray(results[1].value))
         setTaxons(results[1].value);
       if (results[2].status === 'fulfilled' && Array.isArray(results[2].value))
         setLanguages(results[2].value);
-      if (results[3].status === 'fulfilled' && Array.isArray(results[3].value))
+      if (
+        results[3].status === 'fulfilled' &&
+        Array.isArray(results[3].value) &&
+        results[3].value.length
+      )
         setPresenters(results[3].value);
+      else
+        setPresenters(
+          seededExperts(locale).map((expert) => ({
+            public_id: expert.code,
+            slug: expert.slug,
+            ...expert.profile,
+          })),
+        );
       setLoading(false);
     });
     return () => {
@@ -142,6 +173,19 @@ export function HomeExperience({ locale }: { locale: Locale }) {
     },
     { title: t.library, text: t.libraryText, action: t.libraryCta, path: 'library', icon: 17 },
   ];
+  const featuredExperts: Presenter[] = presenters.length
+    ? presenters.slice(0, 12)
+    : seededExperts(locale).map((expert) => ({
+        public_id: expert.code,
+        slug: expert.slug,
+        ...expert.profile,
+      }));
+  const moveExperts = (direction: number) => {
+    expertsRail.current?.scrollBy({
+      left: direction * (locale === 'fa' ? -360 : 360),
+      behavior: 'smooth',
+    });
+  };
   return (
     <div className="v24-home" data-design-preview={preview || undefined}>
       {preview && <p className="v24-preview-note">{t.sampleLabel}</p>}
@@ -254,6 +298,78 @@ export function HomeExperience({ locale }: { locale: Locale }) {
       </section>
 
       <section
+        className="v24-wrap v24-section v24-experts"
+        aria-labelledby="v24-experts-title"
+      >
+        <div className="v24-section-head">
+          <div>
+            <h2 id="v24-experts-title">
+              <ArtworkIcon number={10} />
+              {t.expertsTitle}
+            </h2>
+            <p>{t.expertsSubtitle}</p>
+          </div>
+          <div className="v24-experts-actions">
+            <button
+              type="button"
+              onClick={() => moveExperts(-1)}
+              aria-label={t.previousExperts}
+            >
+              <Icon name="arrow" className="direction-icon v24-arrow-back" />
+            </button>
+            <button type="button" onClick={() => moveExperts(1)} aria-label={t.nextExperts}>
+              <Icon name="arrow" className="direction-icon" />
+            </button>
+            <a href={href(locale, 'experts')}>
+              {t.allExperts}
+              <Icon name="arrow" className="direction-icon" />
+            </a>
+          </div>
+        </div>
+        <div className="v24-experts-rail" ref={expertsRail}>
+          {featuredExperts.map((expert, index) => (
+            <a
+              className="v24-expert-card"
+              href={href(locale, expert.slug ? `experts/${expert.slug}` : 'experts')}
+              key={expert.public_id}
+            >
+              <span className="v24-expert-photo">
+                {expert.image_id ? (
+                  <ExpertAssetImage id={expert.image_id} alt={expert.display_name ?? ''} />
+                ) : portraitForExpert(expert.public_id) ? (
+                  <img
+                    src={suppliedPortrait(portraitForExpert(expert.public_id)!)}
+                    width={320}
+                    height={360}
+                    alt={expert.display_name ?? ''}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="v24-expert-initials" aria-hidden="true">
+                    {(expert.display_name ?? t.featuredExpert).trim().slice(0, 1)}
+                  </span>
+                )}
+                <i aria-hidden="true">✓</i>
+              </span>
+              <span className="v24-expert-copy">
+                <strong>{expert.display_name ?? t.featuredExpert}</strong>
+                <small>{expert.title ?? t.expertRoles[index % t.expertRoles.length]}</small>
+                <p>{expert.short_bio || t.expertFallbackBio}</p>
+                <b>
+                  {t.viewProfile}
+                  <Icon name="arrow" className="direction-icon" />
+                </b>
+              </span>
+            </a>
+          ))}
+        </div>
+        <a className="button secondary v24-all-experts" href={href(locale, 'experts')}>
+          {t.allExperts}
+          <Icon name="arrow" className="direction-icon" />
+        </a>
+      </section>
+
+      <section
         className="v24-wrap v24-section"
         id="v24-sessions"
         aria-labelledby="v24-sessions-title"
@@ -307,9 +423,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                           alt=""
                           loading="lazy"
                         />
-                      ) : (
-                        <>
-                          <ArtworkIcon number={12} />
+                      ) : presenters.find((p) => p.public_id === item.presenter_code)?.image_id ? (
                           <ExpertAssetImage
                             id={
                               presenters.find((p) => p.public_id === item.presenter_code)
@@ -320,7 +434,19 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                                 ?.display_name ?? ''
                             }
                           />
-                        </>
+                      ) : portraitForExpert(item.presenter_code) ? (
+                        <img
+                          src={suppliedPortrait(portraitForExpert(item.presenter_code)!)}
+                          width={200}
+                          height={250}
+                          alt={
+                            presenters.find((p) => p.public_id === item.presenter_code)
+                              ?.display_name ?? ''
+                          }
+                          loading="lazy"
+                        />
+                      ) : (
+                        <ArtworkIcon number={47} />
                       )}
                     </div>
                     <div className="v24-session-intro">

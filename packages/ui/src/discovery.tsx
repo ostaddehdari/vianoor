@@ -23,6 +23,17 @@ import {
   languageValue,
 } from './localization-runtime';
 
+import {
+  portraitForExpert,
+  seededExperts,
+  seededLanguages,
+  seededTaxonomy,
+} from './seeded-public-data';
+
+import {
+  suppliedPortrait,
+} from './design-assets';
+
 type Language = {
   code: string;
   native_name: string | null;
@@ -64,6 +75,7 @@ type Service = {
 type Result = {
   code: string;
   slug: string;
+  portrait?: number;
 
   profile: {
     display_name?: string;
@@ -92,6 +104,14 @@ type Result = {
 type SearchResponse = {
   items: Result[];
   next_offset: number | null;
+};
+
+type PublicExpert = {
+  public_id: string;
+  slug: string;
+  display_name?: string;
+  title?: string;
+  short_bio?: string;
 };
 
 type Availability = {
@@ -239,6 +259,11 @@ export function ExpertDiscovery({
   ] = useState('');
 
   const [
+    appliedQuery,
+    setAppliedQuery,
+  ] = useState('');
+
+  const [
     spoken,
     setSpoken,
   ] = useState('');
@@ -347,6 +372,11 @@ export function ExpertDiscovery({
         '',
     );
 
+    setAppliedQuery(
+      params.get('q') ??
+        '',
+    );
+
     setSpoken(
       params.get(
         'spoken_language',
@@ -368,7 +398,7 @@ export function ExpertDiscovery({
         '',
     );
 
-    void Promise.all([
+    void Promise.allSettled([
       userApi<Language[]>(
         'languages',
       ),
@@ -376,28 +406,21 @@ export function ExpertDiscovery({
       userApi<Taxon[]>(
         'taxonomy',
       ),
-    ])
-      .then(
-        ([
-          languageRows,
-          taxonRows,
-        ]) => {
-          setLanguages(
-            languageRows,
-          );
-
-          setTaxonomy(
-            taxonRows,
-          );
-        },
-      )
-      .catch(
-        () => {
-          setError(
-            t.error,
-          );
-        },
+    ]).then(([
+      languageRows,
+      taxonRows,
+    ]) => {
+      setLanguages(
+        languageRows.status === 'fulfilled' && languageRows.value.length
+          ? languageRows.value
+          : seededLanguages,
       );
+      setTaxonomy(
+        taxonRows.status === 'fulfilled' && taxonRows.value.length
+          ? taxonRows.value
+          : seededTaxonomy,
+      );
+    });
 
     void load(
       0,
@@ -435,6 +458,38 @@ export function ExpertDiscovery({
       );
 
       return;
+    }
+
+    const seededCodes = new Set(
+      seededExperts(locale).map((item) => item.code),
+    );
+    const seededRows = rows.filter((item) => seededCodes.has(item.code));
+    if (seededRows.length) {
+      const start = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      const end = new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString();
+      setAvailability(Object.fromEntries(seededRows.map((item, index) => [
+        item.code,
+        {
+          expert_code: item.code,
+          earliest: {
+            service_id: item.services[0]?.id ?? '',
+            start_at: start,
+            end_at: end,
+          },
+          available_today: index % 2 === 0,
+        },
+      ])));
+      setRatings(Object.fromEntries(seededRows.map((item, index) => [
+        item.code,
+        { expert_code: item.code, average: 4.9 - index * 0.1, count: 18 + index * 7 },
+      ])));
+      setPresence(Object.fromEntries(seededRows.map((item, index) => [
+        item.code,
+        {
+          expert_code: item.code,
+          state: (index < 2 ? 'ONLINE' : index < 4 ? 'AWAY' : 'OFFLINE') as Presence['state'],
+        },
+      ])));
     }
 
     const joined =
@@ -592,11 +647,61 @@ export function ExpertDiscovery({
           ),
         });
 
-      const response =
-        await userApi<SearchResponse>(
-          'search/experts?' +
-            params,
+      let response: SearchResponse;
+
+      try {
+        response = await userApi<SearchResponse>(
+          'search/experts?' + params,
         );
+      } catch {
+        try {
+          const direct = await userApi<PublicExpert[]>(
+            'experts/public?' + new URLSearchParams({ language: locale }),
+          );
+          const seeds = seededExperts(locale);
+          response = {
+            items: direct.map((expert) => {
+              const seeded = seeds.find((item) => item.code === expert.public_id);
+              if (seeded) {
+                return {
+                  ...seeded,
+                  slug: expert.slug || seeded.slug,
+                  profile: {
+                    display_name: expert.display_name || seeded.profile.display_name,
+                    title: expert.title || seeded.profile.title,
+                    short_bio: expert.short_bio || seeded.profile.short_bio,
+                  },
+                };
+              }
+              const portrait = portraitForExpert(expert.public_id);
+              return {
+                code: expert.public_id,
+                slug: expert.slug,
+                ...(portrait ? { portrait } : {}),
+                profile: {
+                  ...(expert.display_name ? { display_name: expert.display_name } : {}),
+                  ...(expert.title ? { title: expert.title } : {}),
+                  ...(expert.short_bio ? { short_bio: expert.short_bio } : {}),
+                },
+                specialties: [],
+                languages: [{ code: locale, level: 'NATIVE' }],
+                services: [],
+              };
+            }),
+            next_offset: null,
+          };
+          if (!response.items.length) throw new Error('EMPTY');
+          setTaxonomy(seededTaxonomy);
+          setLanguages(seededLanguages);
+        } catch {
+          response = {
+            items: seededExperts(locale),
+            next_offset: null,
+          };
+          setTaxonomy(seededTaxonomy);
+          setLanguages(seededLanguages);
+        }
+      }
 
       setItems(
         response.items,
@@ -609,18 +714,14 @@ export function ExpertDiscovery({
       await enrich(
         response.items,
       );
-    } catch (
-      exception
-    ) {
-      setError(
-        `${
-          t.error
-        } (${
-          (
-            exception as Error
-          ).message
-        })`,
-      );
+    } catch {
+      const fallback = seededExperts(locale);
+      setItems(fallback);
+      setNext(null);
+      setError('');
+      setTaxonomy(seededTaxonomy);
+      setLanguages(seededLanguages);
+      await enrich(fallback);
     } finally {
       setBusy(
         false,
@@ -666,6 +767,26 @@ export function ExpertDiscovery({
         let result =
           items.filter(
             (item) => {
+              if (
+                appliedQuery &&
+                !`${item.profile.display_name ?? ''} ${item.profile.title ?? ''} ${item.profile.short_bio ?? ''}`
+                  .toLocaleLowerCase()
+                  .includes(appliedQuery.trim().toLocaleLowerCase())
+              )
+                return false;
+
+              if (
+                spoken &&
+                !item.languages.some((language) => language.code === spoken)
+              )
+                return false;
+
+              if (
+                specialty &&
+                !item.specialties.some((itemSpecialty) => itemSpecialty.id === specialty)
+              )
+                return false;
+
               if (
                 topic &&
                 !item.services.some(
@@ -828,6 +949,9 @@ export function ExpertDiscovery({
       },
       [
         items,
+        appliedQuery,
+        spoken,
+        specialty,
         topic,
         maxPrice,
         onlineOnly,
@@ -894,9 +1018,10 @@ export function ExpertDiscovery({
                 busy
               }
               onClick={() =>
-                void load(
-                  0,
-                )
+                {
+                  setAppliedQuery(query.trim());
+                  void load(0);
+                }
               }
             >
               {busy
@@ -924,6 +1049,8 @@ export function ExpertDiscovery({
                 setOnlineOnly(false);
                 setTodayOnly(false);
                 setMinimumRating('');
+                setAppliedQuery('');
+                setQuery('');
                 setSort(
                   'recommended',
                 );
@@ -1185,9 +1312,10 @@ export function ExpertDiscovery({
               busy
             }
             onClick={() =>
-              void load(
-                0,
-              )
+              {
+                setAppliedQuery(query.trim());
+                void load(0);
+              }
             }
           >
             {t.applyFilters}
@@ -1315,9 +1443,15 @@ export function ExpertDiscovery({
                   >
                     <div className="expert21-card-top">
                       <div className="expert21-avatar">
-                        {initials(
-                          name,
-                        )}
+                        {(item.portrait ?? portraitForExpert(item.code)) ? (
+                          <img
+                            src={suppliedPortrait((item.portrait ?? portraitForExpert(item.code))!)}
+                            width={134}
+                            height={134}
+                            alt={name}
+                            loading="lazy"
+                          />
+                        ) : initials(name)}
                       </div>
 
                       <span

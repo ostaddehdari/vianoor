@@ -459,6 +459,158 @@ html body .v24-session > .button {
   justify-content: center;
   gap: 7px;
 }
+.v24-experts {
+  position: relative;
+}
+.v24-experts-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.v24-experts-actions > button {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary-strong);
+  cursor: pointer;
+}
+.v24-experts-actions > button:hover {
+  border-color: var(--color-primary);
+  transform: translateY(-1px);
+}
+.v24-experts-actions > button .icon {
+  width: 18px;
+  height: 18px;
+}
+.v24-experts-actions .v24-arrow-back {
+  transform: scaleX(-1);
+}
+.v24-experts-actions > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: 6px;
+  color: var(--color-primary-strong);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v24-experts-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 29%);
+  gap: 18px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scrollbar-width: none;
+  padding: 4px 2px 15px;
+}
+.v24-experts-rail::-webkit-scrollbar {
+  display: none;
+}
+.v24-expert-card {
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  min-height: 190px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.v24-expert-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
+  box-shadow: var(--shadow-md);
+}
+.v24-expert-photo {
+  position: relative;
+  display: block;
+  min-height: 190px;
+  background: var(--color-primary-soft);
+  overflow: hidden;
+}
+.v24-expert-photo > img,
+.v24-expert-photo .scholar-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+.v24-expert-initials {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-secondary-soft));
+  color: var(--color-primary-strong);
+  font-size: 42px;
+  font-weight: 900;
+}
+.v24-expert-photo > i {
+  position: absolute;
+  inset-inline-end: 9px;
+  bottom: 9px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+}
+.v24-expert-copy {
+  min-width: 0;
+  padding: 18px 15px 14px;
+  display: flex;
+  flex-direction: column;
+}
+.v24-expert-copy strong {
+  color: var(--color-primary-strong);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.v24-expert-copy small {
+  color: #9a6b24;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 3px;
+}
+.v24-expert-copy p {
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 10px 0 auto;
+}
+.v24-expert-copy b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--color-primary-strong);
+  font-size: 11px;
+  margin-top: 10px;
+}
+.v24-expert-copy b .icon {
+  width: 17px;
+  height: 17px;
+}
+.v24-all-experts {
+  display: none;
+}
 .v24-empty {
   display: flex;
   align-items: center;
@@ -975,8 +1127,35 @@ html[data-theme='dark'] body .v24-service-action > span {
   .v24-community p {
     margin-inline: auto;
   }
+  .v24-experts-rail {
+    grid-auto-columns: minmax(270px, 48%);
+  }
 }
 @media (max-width: 600px) {
+  .v24-experts-actions > button,
+  .v24-experts-actions > a {
+    display: none;
+  }
+  .v24-experts-rail {
+    width: calc(100% + 24px);
+    grid-auto-columns: 84%;
+    gap: 12px;
+    padding-inline-end: 24px;
+  }
+  .v24-expert-card {
+    grid-template-columns: 105px minmax(0, 1fr);
+    min-height: 175px;
+  }
+  .v24-expert-photo {
+    min-height: 175px;
+  }
+  .v24-all-experts {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
   .v24-wrap {
     width: calc(100% - 28px);
   }
