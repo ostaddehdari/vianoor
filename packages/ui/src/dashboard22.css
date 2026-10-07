@@ -629,9 +629,7 @@ html[dir='ltr']
     );
 }
 
-.dash22-nav-link[
-  aria-current='page'
-] {
+.dash22-nav-link[aria-current='page'] {
   color:
     white;
 
@@ -2315,9 +2313,7 @@ html[data-theme='dark']
     );
 }
 
-.dash22-nav-child[
-  aria-current='page'
-] {
+.dash22-nav-child[aria-current='page'] {
   color:
     white;
 
@@ -2431,9 +2427,7 @@ html[data-theme='dark']
 .dash22-nav-child:hover,
 .dash22-collapsed
 .dash22-nav-group[open]
-.dash22-nav-child[
-  aria-current='page'
-] {
+.dash22-nav-child[aria-current='page'] {
   color:
     var(--color-primary);
 
@@ -2540,9 +2534,7 @@ html[data-theme='dark']
   .dash22-nav-child:hover,
   .dash22-collapsed
   .dash22-nav-group[open]
-  .dash22-nav-child[
-    aria-current='page'
-  ] {
+  .dash22-nav-child[aria-current='page'] {
     color:
       white;
 

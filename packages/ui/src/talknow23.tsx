@@ -123,16 +123,6 @@ type SupportCase = {
   created_at: string;
 };
 
-const dayKeys = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-] as const;
-
 export function TalkNowPublic({
   locale,
 }: {

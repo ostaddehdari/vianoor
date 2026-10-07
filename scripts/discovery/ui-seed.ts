@@ -1,3 +1,4 @@
+import { redesignCopy } from '../../packages/ui/src/redesign-copy.js';
 import { sessionsCopy } from '../../packages/ui/src/sessions-copy.js';
 import { homeCopy } from '../../packages/ui/src/home-copy.js';
 import { servicesCopy } from '../../packages/ui/src/services-copy.js';
@@ -66,6 +67,7 @@ for (const [key, value] of Object.entries({
   events23: events23Copy,
   talkNow23: talkNow23Copy,
   home21: homeCopy,
+  redesign24: redesignCopy,
   services21: servicesCopy,
   expertProfile21: expertProfileCopy,
   financeCopy,

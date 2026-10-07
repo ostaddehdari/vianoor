@@ -32,93 +32,16 @@ import { schedulingCopy } from './scheduling-copy';
 import { SchedulingWorkspace } from './scheduling';
 import { Icon, type IconName } from './icons';
 import { dashboard22Copy } from './dashboard22-copy';
-import {
-  buildDashboard22Navigation,
-  flattenDashboard22Navigation,
-} from './dashboard22-navigation';
+import { buildDashboard22Navigation, flattenDashboard22Navigation } from './dashboard22-navigation';
 import { DashboardOverview } from './dashboard22-overview';
 import { Dashboard23ServiceLauncher } from './dashboard23-service-launcher';
 import { Dashboard23NextAction } from './dashboard23-next-action';
 import { WebinarWorkspace } from './webinar23-workspace';
-import {
-  TalkNowWorkspace,
-  TalkNowOperator,
-  SupportOperator,
-} from './talknow23';
+import { TalkNowWorkspace, TalkNowOperator, SupportOperator } from './talknow23';
 type Locale = string;
 const href = (locale: Locale, path: string) => `${usersBase}/${locale}/${path}`;
 const roleName = (locale: Locale, role: string) =>
   usersCopy[locale]!.roleNames[role as keyof typeof usersCopy.fa.roleNames] ?? role;
-function workspaceIcon(
-  part: string,
-  role: string,
-): IconName {
-  if (!part)
-    return 'grid';
-
-  const map: Record<
-    string,
-    IconName
-  > = {
-    sessions: 'video',
-    messages: 'mail',
-    channels: 'comments',
-    questions: 'help',
-    notifications: 'bell',
-    inbox: 'mail',
-
-    book: 'calendar',
-    bookings: 'calendar',
-    calendar: 'calendar',
-    availability: 'clock',
-    'calendar-settings': 'calendar',
-    holidays: 'calendar',
-    requests: 'calendar',
-
-    professional: 'user',
-    profile: 'user',
-    credentials: 'shield',
-    offerings: 'sparkles',
-
-    experts: 'user',
-    'expert-applications': 'user',
-    verification: 'shield',
-    'expert-documents': 'book',
-    services: 'sparkles',
-    taxonomy: 'grid',
-    files: 'book',
-
-    events: 'calendar',
-    instant: 'phone',
-    queue: 'phone',
-    tickets: 'headset',
-    complaints: 'headset',
-    wallet: 'wallet',
-    earnings: 'wallet',
-    payouts: 'wallet',
-    finance: 'wallet',
-
-    localization: 'globe',
-    users: 'user',
-    forms: 'book',
-    organizations: 'building',
-    audit: 'shield',
-
-    settings: 'filter',
-  };
-
-  return (
-    map[part] ??
-    (
-      role === 'operations'
-        ? 'server'
-        : role === 'call'
-          ? 'phone'
-          : 'grid'
-    )
-  );
-}
-
 async function logout(locale: Locale) {
   const result = await fetch(`${usersBase}/api/auth/logout`, {
     method: 'POST',
@@ -418,11 +341,7 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
   }, [locale, path]);
   useEffect(() => {
     try {
-      setSidebarCollapsed(
-        window.localStorage.getItem(
-          'vianoor:dashboard-sidebar',
-        ) === 'collapsed',
-      );
+      setSidebarCollapsed(window.localStorage.getItem('vianoor:dashboard-sidebar') === 'collapsed');
     } catch {
       /* localStorage is optional */
     }
@@ -434,27 +353,18 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
   }, [path]);
 
   useEffect(() => {
-    if (!drawerOpen)
-      return;
+    if (!drawerOpen) return;
 
-    const previous =
-      document.activeElement as HTMLElement | null;
+    const previous = document.activeElement as HTMLElement | null;
 
-    const oldOverflow =
-      document.body.style.overflow;
+    const oldOverflow = document.body.style.overflow;
 
-    document.body.style.overflow =
-      'hidden';
+    document.body.style.overflow = 'hidden';
 
-    sidebarRef.current
-      ?.querySelector<HTMLElement>(
-        '[data-drawer-close]',
-      )
-      ?.focus();
+    sidebarRef.current?.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
 
     return () => {
-      document.body.style.overflow =
-        oldOverflow;
+      document.body.style.overflow = oldOverflow;
 
       previous?.focus();
     };
@@ -546,73 +456,31 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
   for (const part of dashboardSections(role)) {
     if (!existing.has(part) && sectionNames[part]) links.push([part, sectionNames[part]![locale]!]);
   }
-  const shell =
-    dashboard22Copy[locale]!;
+  const shell = dashboard22Copy[locale]!;
 
-  const navigation =
-    buildDashboard22Navigation({
-      locale,
-      role,
-      admin,
-      links,
-      route,
-      securityHref:
-        href(
-          locale,
-          'account/security',
-        ),
-    });
+  const navigation = buildDashboard22Navigation({
+    locale,
+    role,
+    admin,
+    links,
+    route,
+    securityHref: href(locale, 'account/security'),
+  });
 
-  const navigationItems =
-    flattenDashboard22Navigation(
-      navigation,
-    );
+  const navigationItems = flattenDashboard22Navigation(navigation);
 
   const currentLabel =
-    navigationItems.find(
-      (
-        item,
-      ) =>
-        item.activeSections.includes(
-          section,
-        ),
-    )?.label ??
-    links.find(
-      ([part]) =>
-        part === section,
-    )?.[1] ??
-    roleName(
-      locale,
-      role,
-    );
+    navigationItems.find((item) => item.activeSections.includes(section))?.label ??
+    links.find(([part]) => part === section)?.[1] ??
+    roleName(locale, role);
 
-  const searchValue =
-    shellSearch
-      .trim()
-      .toLocaleLowerCase(
-        locale,
-      );
+  const searchValue = shellSearch.trim().toLocaleLowerCase(locale);
 
-  const shellMatches =
-    searchValue
-      ? navigationItems
-          .filter(
-            (
-              item,
-            ) =>
-              item.label
-                .toLocaleLowerCase(
-                  locale,
-                )
-                .includes(
-                  searchValue,
-                ),
-          )
-          .slice(
-            0,
-            8,
-          )
-      : [];
+  const shellMatches = searchValue
+    ? navigationItems
+        .filter((item) => item.label.toLocaleLowerCase(locale).includes(searchValue))
+        .slice(0, 8)
+    : [];
 
   const quickItems: {
     part: string;
@@ -624,210 +492,116 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
       ? [
           {
             part: 'bookings',
-            label:
-              schedulingCopy[locale]!
-                .book,
-            icon:
-              'calendar',
-            href:
-              route('bookings') +
-              '?create=1',
+            label: schedulingCopy[locale]!.book,
+            icon: 'calendar',
+            href: route('bookings') + '?create=1',
           },
 
           {
             part: 'questions',
-            label:
-              communicationCopy[locale]!
-                .questions,
-            icon:
-              'comments',
-            href:
-              route('questions') +
-              '?create=1',
+            label: communicationCopy[locale]!.questions,
+            icon: 'comments',
+            href: route('questions') + '?create=1',
           },
         ]
       : role === 'expert'
         ? [
             {
               part: 'calendar',
-              label:
-                schedulingCopy[locale]!
-                  .calendar,
-              icon:
-                'calendar',
+              label: schedulingCopy[locale]!.calendar,
+              icon: 'calendar',
             },
 
             {
               part: 'offerings',
-              label:
-                scholarsCopy[locale]!
-                  .services,
-              icon:
-                'sparkles',
-              href:
-                route('offerings') +
-                '?create=1',
+              label: scholarsCopy[locale]!.services,
+              icon: 'sparkles',
+              href: route('offerings') + '?create=1',
             },
           ]
         : admin
           ? [
               {
                 part: 'users',
-                label:
-                  t.users,
-                icon:
-                  'user',
-                href:
-                  route('users') +
-                  '?create=1',
+                label: t.users,
+                icon: 'user',
+                href: route('users') + '?create=1',
               },
 
               {
-                part:
-                  'expert-applications',
-                label:
-                  scholarsCopy[locale]!
-                    .applications,
-                icon:
-                  'shield',
+                part: 'expert-applications',
+                label: scholarsCopy[locale]!.applications,
+                icon: 'shield',
               },
             ]
           : [
               {
                 part: 'messages',
-                label:
-                  communicationCopy[locale]!
-                    .messages,
-                icon:
-                  'mail',
+                label: communicationCopy[locale]!.messages,
+                icon: 'mail',
               },
             ];
 
-  const changeCollapsed =
-    () => {
-      const next =
-        !sidebarCollapsed;
+  const changeCollapsed = () => {
+    const next = !sidebarCollapsed;
 
-      setSidebarCollapsed(
-        next,
-      );
+    setSidebarCollapsed(next);
 
-      try {
-        window.localStorage.setItem(
-          'vianoor:dashboard-sidebar',
-          next
-            ? 'collapsed'
-            : 'expanded',
-        );
-      } catch {
-        /* localStorage is optional */
-      }
-    };
+    try {
+      window.localStorage.setItem('vianoor:dashboard-sidebar', next ? 'collapsed' : 'expanded');
+    } catch {
+      /* localStorage is optional */
+    }
+  };
 
   return (
     <div
-      className={`users-app dash22-app${
-        sidebarCollapsed
-          ? ' dash22-collapsed'
-          : ''
-      }${
-        drawerOpen
-          ? ' dash22-drawer-open'
-          : ''
+      className={`users-app dash22-app${sidebarCollapsed ? ' dash22-collapsed' : ''}${
+        drawerOpen ? ' dash22-drawer-open' : ''
       }`}
       data-dashboard-stage="22"
       data-dashboard-role={role}
     >
-      <a
-        className="skip-link"
-        href="#workspace-main"
-      >
+      <a className="skip-link" href="#workspace-main">
         {t.title}
       </a>
 
       <aside
         ref={sidebarRef}
         id="dashboard-navigation"
-        className={`users-sidebar dash22-sidebar${
-          drawerOpen
-            ? ' is-open'
-            : ''
-        }`}
-        aria-label={
-          shell.mainNavigation
-        }
+        className={`users-sidebar dash22-sidebar${drawerOpen ? ' is-open' : ''}`}
+        aria-label={shell.mainNavigation}
         onKeyDown={(event) => {
-          if (
-            event.key ===
-            'Escape'
-          ) {
-            setDrawerOpen(
-              false,
-            );
+          if (event.key === 'Escape') {
+            setDrawerOpen(false);
 
-            drawerButtonRef
-              .current
-              ?.focus();
+            drawerButtonRef.current?.focus();
           }
         }}
       >
         <div className="dash22-sidebar-brand">
-          <a
-            className="brand"
-            href={href(
-              locale,
-              '',
-            )}
-            data-tooltip={
-              t.brand
-            }
-          >
-            <span className="brand-mark">
-              ✺
-            </span>
+          <a className="brand" href={href(locale, '')} data-tooltip={t.brand}>
+            <span className="brand-mark">✺</span>
 
-            <strong className="dash22-brand-text">
-              {t.brand}
-            </strong>
+            <strong className="dash22-brand-text">{t.brand}</strong>
           </a>
 
           <button
             type="button"
             className="dash22-collapse-button"
-            aria-label={
-              sidebarCollapsed
-                ? shell.expand
-                : shell.collapse
-            }
-            aria-pressed={
-              sidebarCollapsed
-            }
-            onClick={
-              changeCollapsed
-            }
+            aria-label={sidebarCollapsed ? shell.expand : shell.collapse}
+            aria-pressed={sidebarCollapsed}
+            onClick={changeCollapsed}
           >
-            <Icon
-              name={
-                sidebarCollapsed
-                  ? 'next'
-                  : 'chevron'
-              }
-              className="direction-icon"
-            />
+            <Icon name={sidebarCollapsed ? 'next' : 'chevron'} className="direction-icon" />
           </button>
 
           <button
             type="button"
             data-drawer-close
             className="dash22-drawer-close"
-            aria-label={
-              shell.closeMenu
-            }
-            onClick={() =>
-              setDrawerOpen(
-                false,
-              )
-            }
+            aria-label={shell.closeMenu}
+            onClick={() => setDrawerOpen(false)}
           >
             <Icon name="close" />
           </button>
@@ -835,326 +609,124 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
 
         <div
           className="dash22-user-card"
-          data-tooltip={
-            profile.display_name ||
-            roleName(
-              locale,
-              role,
-            )
-          }
+          data-tooltip={profile.display_name || roleName(locale, role)}
         >
-          <UserAvatar
-            avatar={
-              profile.avatar
-            }
-            name={
-              profile.display_name
-            }
-            size={48}
-          />
+          <UserAvatar avatar={profile.avatar} name={profile.display_name} size={48} />
 
           <div className="dash22-user-copy">
-            <strong>
-              {profile.display_name ||
-                t.title}
-            </strong>
+            <strong>{profile.display_name || t.title}</strong>
 
-            <small>
-              {roleName(
-                locale,
-                role,
-              )}
-            </small>
+            <small>{roleName(locale, role)}</small>
           </div>
         </div>
 
         <label
           className="workspace-picker dash22-workspace-picker"
-          data-tooltip={
-            roleName(
-              locale,
-              role,
-            )
-          }
+          data-tooltip={roleName(locale, role)}
         >
-          <span className="dash22-field-label">
-            {shell.currentWorkspace}
-          </span>
+          <span className="dash22-field-label">{shell.currentWorkspace}</span>
 
           <select
             className="workspace-switch"
-            aria-label={
-              shell.workspace
-            }
-            value={
-              role +
-              '|' +
-              scope
-            }
-            onChange={(
-              event,
-            ) => {
-              const [
-                nextRole,
-                nextScope,
-              ] =
-                event.target.value.split(
-                  '|',
-                );
+            aria-label={shell.workspace}
+            value={role + '|' + scope}
+            onChange={(event) => {
+              const [nextRole, nextScope] = event.target.value.split('|');
 
               window.location.assign(
-                href(
-                  locale,
-                  nextRole!,
-                ) +
-                  (
-                    nextScope ===
-                    'platform'
-                      ? ''
-                      : '?scope=' +
-                        encodeURIComponent(
-                          nextScope!,
-                        )
-                  ),
+                href(locale, nextRole!) +
+                  (nextScope === 'platform' ? '' : '?scope=' + encodeURIComponent(nextScope!)),
               );
             }}
           >
-            {workspaces.map(
-              (
-                item,
-              ) => (
-                <option
-                  key={
-                    item.role +
-                    item.scope
-                  }
-                  value={
-                    item.role +
-                    '|' +
-                    item.scope
-                  }
-                >
-                  {roleName(
-                    locale,
-                    item.role,
-                  )}
-                  {item.organization_name
-                    ? ' · ' +
-                      item.organization_name
-                    : ''}
-                </option>
-              ),
-            )}
+            {workspaces.map((item) => (
+              <option key={item.role + item.scope} value={item.role + '|' + item.scope}>
+                {roleName(locale, item.role)}
+                {item.organization_name ? ' · ' + item.organization_name : ''}
+              </option>
+            ))}
           </select>
         </label>
 
-        <div className="dash22-nav-title">
-          {shell.navigation}
-        </div>
+        <div className="dash22-nav-title">{shell.navigation}</div>
 
-        <nav
-          className="dash22-navigation"
-          aria-label={
-            shell.mainNavigation
-          }
-        >
-          {navigation.map(
-            (
-              entry,
-            ) => {
-              if (
-                entry.kind ===
-                'link'
-              ) {
-                const item =
-                  entry.item;
+        <nav className="dash22-navigation" aria-label={shell.mainNavigation}>
+          {navigation.map((entry) => {
+            if (entry.kind === 'link') {
+              const item = entry.item;
 
-                const active =
-                  item.activeSections.includes(
-                    section,
-                  );
-
-                return (
-                  <a
-                    key={
-                      entry.key
-                    }
-                    className="dash22-nav-link dash22-nav-root"
-                    href={
-                      item.href
-                    }
-                    aria-current={
-                      active
-                        ? 'page'
-                        : undefined
-                    }
-                    data-tooltip={
-                      item.label
-                    }
-                    title={
-                      sidebarCollapsed
-                        ? item.label
-                        : undefined
-                    }
-                    onClick={() =>
-                      setDrawerOpen(
-                        false,
-                      )
-                    }
-                  >
-                    <Icon
-                      name={
-                        item.icon
-                      }
-                    />
-
-                    <span className="dash22-nav-text">
-                      {item.label}
-                    </span>
-
-                    {active && (
-                      <span
-                        className="dash22-active-mark"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </a>
-                );
-              }
-
-              const active =
-                entry.items.some(
-                  (
-                    item,
-                  ) =>
-                    item.activeSections.includes(
-                      section,
-                    ),
-                );
+              const active = item.activeSections.includes(section);
 
               return (
-                <details
-                  key={
-                    entry.key
-                  }
-                  className="dash22-nav-group"
-                  open={
-                    active ||
-                    undefined
-                  }
+                <a
+                  key={entry.key}
+                  className="dash22-nav-link dash22-nav-root"
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  data-tooltip={item.label}
+                  title={sidebarCollapsed ? item.label : undefined}
+                  onClick={() => setDrawerOpen(false)}
                 >
-                  <summary
-                    className={`dash22-nav-group-summary${
-                      active
-                        ? ' active'
-                        : ''
-                    }`}
-                    data-tooltip={
-                      entry.label
-                    }
-                    title={
-                      sidebarCollapsed
-                        ? entry.label
-                        : undefined
-                    }
-                  >
-                    <Icon
-                      name={
-                        entry.icon
-                      }
-                    />
+                  <Icon name={item.icon} />
 
-                    <span className="dash22-nav-text">
-                      {entry.label}
-                    </span>
+                  <span className="dash22-nav-text">{item.label}</span>
 
-                    <Icon
-                      name="down"
-                      className="dash22-group-arrow"
-                    />
-                  </summary>
-
-                  <div className="dash22-nav-children">
-                    {entry.items.map(
-                      (
-                        item,
-                      ) => {
-                        const childActive =
-                          item.activeSections.includes(
-                            section,
-                          );
-
-                        return (
-                          <a
-                            key={
-                              item.key
-                            }
-                            className="dash22-nav-child"
-                            href={
-                              item.href
-                            }
-                            aria-current={
-                              childActive
-                                ? 'page'
-                                : undefined
-                            }
-                            onClick={() =>
-                              setDrawerOpen(
-                                false,
-                              )
-                            }
-                          >
-                            <Icon
-                              name={
-                                item.icon
-                              }
-                            />
-
-                            <span>
-                              {item.label}
-                            </span>
-
-                            {childActive && (
-                              <span
-                                className="dash22-child-dot"
-                                aria-hidden="true"
-                              />
-                            )}
-                          </a>
-                        );
-                      },
-                    )}
-                  </div>
-                </details>
+                  {active && <span className="dash22-active-mark" aria-hidden="true" />}
+                </a>
               );
-            },
-          )}
+            }
+
+            const active = entry.items.some((item) => item.activeSections.includes(section));
+
+            return (
+              <details key={entry.key} className="dash22-nav-group" open={active || undefined}>
+                <summary
+                  className={`dash22-nav-group-summary${active ? ' active' : ''}`}
+                  data-tooltip={entry.label}
+                  title={sidebarCollapsed ? entry.label : undefined}
+                >
+                  <Icon name={entry.icon} />
+
+                  <span className="dash22-nav-text">{entry.label}</span>
+
+                  <Icon name="down" className="dash22-group-arrow" />
+                </summary>
+
+                <div className="dash22-nav-children">
+                  {entry.items.map((item) => {
+                    const childActive = item.activeSections.includes(section);
+
+                    return (
+                      <a
+                        key={item.key}
+                        className="dash22-nav-child"
+                        href={item.href}
+                        aria-current={childActive ? 'page' : undefined}
+                        onClick={() => setDrawerOpen(false)}
+                      >
+                        <Icon name={item.icon} />
+
+                        <span>{item.label}</span>
+
+                        {childActive && <span className="dash22-child-dot" aria-hidden="true" />}
+                      </a>
+                    );
+                  })}
+                </div>
+              </details>
+            );
+          })}
         </nav>
 
         <div className="dash22-sidebar-footer">
-          <a
-            className="dash22-nav-link"
-            href={href(
-              locale,
-              '',
-            )}
-            data-tooltip={
-              shell.home
-            }
-          >
+          <a className="dash22-nav-link" href={href(locale, '')} data-tooltip={shell.home}>
             <Icon name="exit" />
 
-            <span className="dash22-nav-text">
-              {shell.home}
-            </span>
+            <span className="dash22-nav-text">{shell.home}</span>
           </a>
 
           <div className="dash22-release">
-            <ReleaseBadge
-              locale={
-                locale
-              }
-            />
+            <ReleaseBadge locale={locale} />
           </div>
         </div>
       </aside>
@@ -1163,62 +735,30 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
         <button
           type="button"
           className="dash22-backdrop"
-          aria-label={
-            shell.closeMenu
-          }
-          onClick={() =>
-            setDrawerOpen(
-              false,
-            )
-          }
+          aria-label={shell.closeMenu}
+          onClick={() => setDrawerOpen(false)}
         />
       )}
 
-      <div
-        className="users-content dash22-content"
-        inert={
-          drawerOpen ||
-          undefined
-        }
-      >
+      <div className="users-content dash22-content" inert={drawerOpen || undefined}>
         <header className="users-header dash22-header">
           <div className="dash22-header-start">
             <button
-              ref={
-                drawerButtonRef
-              }
+              ref={drawerButtonRef}
               type="button"
               className="dash22-mobile-menu"
-              aria-label={
-                shell.openMenu
-              }
+              aria-label={shell.openMenu}
               aria-controls="dashboard-navigation"
-              aria-expanded={
-                drawerOpen
-              }
-              onClick={() =>
-                setDrawerOpen(
-                  true,
-                )
-              }
+              aria-expanded={drawerOpen}
+              onClick={() => setDrawerOpen(true)}
             >
               <Icon name="menu" />
             </button>
 
             <div className="dash22-page-title">
-              <small>
-                {workspace.organization_name ??
-                  roleName(
-                    locale,
-                    role,
-                  )}
-              </small>
+              <small>{workspace.organization_name ?? roleName(locale, role)}</small>
 
-              <strong>
-                {section
-                  ? currentLabel
-                  : shell.dashboard}
-              </strong>
+              <strong>{section ? currentLabel : shell.dashboard}</strong>
             </div>
           </div>
 
@@ -1226,59 +766,24 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
             <Icon name="search" />
 
             <input
-              value={
-                shellSearch
-              }
-              aria-label={
-                shell.searchLabel
-              }
-              placeholder={
-                shell.search
-              }
-              onChange={(
-                event,
-              ) =>
-                setShellSearch(
-                  event.target
-                    .value,
-                )
-              }
+              value={shellSearch}
+              aria-label={shell.searchLabel}
+              placeholder={shell.search}
+              onChange={(event) => setShellSearch(event.target.value)}
             />
 
             {shellSearch && (
-              <div
-                className="dash22-search-results"
-                role="listbox"
-              >
+              <div className="dash22-search-results" role="listbox">
                 {shellMatches.length ? (
-                  shellMatches.map(
-                    (
-                      item,
-                    ) => (
-                      <a
-                        key={
-                          item.key
-                        }
-                        href={
-                          item.href
-                        }
-                      >
-                        <Icon
-                          name={
-                            item.icon
-                          }
-                        />
+                  shellMatches.map((item) => (
+                    <a key={item.key} href={item.href}>
+                      <Icon name={item.icon} />
 
-                        <span>
-                          {item.label}
-                        </span>
-                      </a>
-                    ),
-                  )
+                      <span>{item.label}</span>
+                    </a>
+                  ))
                 ) : (
-                  <p>
-                    {shell.noResults}
-                  </p>
+                  <p>{shell.noResults}</p>
                 )}
               </div>
             )}
@@ -1286,117 +791,51 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
 
           <div className="dash22-header-actions">
             <details className="dash22-quick-create">
-              <summary
-                className="dash22-quick-button"
-                aria-label={
-                  shell.quickCreate
-                }
-              >
+              <summary className="dash22-quick-button" aria-label={shell.quickCreate}>
                 <Icon name="sparkles" />
 
-                <span>
-                  {shell.quickCreate}
-                </span>
+                <span>{shell.quickCreate}</span>
 
                 <Icon name="down" />
               </summary>
 
               <div className="dash22-quick-popover">
-                <strong>
-                  {shell.quickActions}
-                </strong>
+                <strong>{shell.quickActions}</strong>
 
-                {quickItems.map(
-                  (
-                    item,
-                  ) => (
-                    <a
-                      key={
-                        item.part
-                      }
-                      href={
-                        item.href ??
-                        route(
-                          item.part,
-                        )
-                      }
-                    >
-                      <Icon
-                        name={
-                          item.icon
-                        }
-                      />
+                {quickItems.map((item) => (
+                  <a key={item.part} href={item.href ?? route(item.part)}>
+                    <Icon name={item.icon} />
 
-                      <span>
-                        {item.label}
-                      </span>
-                    </a>
-                  ),
-                )}
+                    <span>{item.label}</span>
+                  </a>
+                ))}
               </div>
             </details>
 
             <CommunicationCenter
-              locale={
-                locale
-              }
+              locale={locale}
               compact
-              messageHref={
-                route(
-                  'messages',
-                )
-              }
-              notificationHref={
-                route(
-                  'notifications',
-                )
-              }
+              messageHref={route('messages')}
+              notificationHref={route('notifications')}
             />
 
-            <ThemeToggle
-              locale={
-                locale
-              }
-            />
+            <ThemeToggle locale={locale} />
 
-            <LanguageSwitcher
-              locale={
-                locale
-              }
-            />
+            <LanguageSwitcher locale={locale} />
 
             <div className="dash22-header-person">
               <span className="dash22-header-person-copy">
-                <strong>
-                  {profile.display_name ||
-                    t.title}
-                </strong>
+                <strong>{profile.display_name || t.title}</strong>
 
-                <small>
-                  {roleName(
-                    locale,
-                    role,
-                  )}
-                </small>
+                <small>{roleName(locale, role)}</small>
               </span>
 
-              <UserAccountMenu
-                locale={
-                  locale
-                }
-                profile={
-                  profile
-                }
-              />
+              <UserAccountMenu locale={locale} profile={profile} />
             </div>
           </div>
         </header>
 
-        <main
-          id="workspace-main"
-          className="dash22-main"
-        >
-
+        <main id="workspace-main" className="dash22-main">
           {!profile.complete && section !== 'profile' && (
             <div className="completion-banner">
               <p>{t.incomplete}</p>
@@ -1489,29 +928,15 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
           ) : (admin || role === 'auditor') && section === 'audit' ? (
             <Audit locale={locale} />
           ) : section === 'events' && ['account', 'expert', 'organization'].includes(role) ? (
-            <WebinarWorkspace
-              locale={locale}
-              role={role}
-            />
+            <WebinarWorkspace locale={locale} role={role} />
           ) : section === 'instant' && ['account', 'expert'].includes(role) ? (
-            <TalkNowWorkspace
-              locale={locale}
-              role={role}
-            />
+            <TalkNowWorkspace locale={locale} role={role} />
           ) : role === 'call' && section === 'queue' ? (
-            <TalkNowOperator
-              locale={locale}
-            />
+            <TalkNowOperator locale={locale} />
           ) : role === 'support' && section === 'tickets' ? (
-            <SupportOperator
-              locale={locale}
-              kind="TICKET"
-            />
+            <SupportOperator locale={locale} kind="TICKET" />
           ) : role === 'support' && section === 'complaints' ? (
-            <SupportOperator
-              locale={locale}
-              kind="COMPLAINT"
-            />
+            <SupportOperator locale={locale} kind="COMPLAINT" />
           ) : section === 'requests' && ['account', 'expert', 'secretary'].includes(role) ? (
             <SessionRequests
               locale={locale}
@@ -1521,52 +946,32 @@ export function UserWorkspace({ locale, path }: { locale: Locale; path: string }
             />
           ) : section === '' ? (
             <>
-              <Dashboard23NextAction
+              <Dashboard23NextAction locale={locale} role={role} />
+
+              <Dashboard23ServiceLauncher locale={locale} role={role} />
+
+              <DashboardOverview
                 locale={locale}
                 role={role}
-              />
+                profileName={profile.display_name || t.title}
+                links={{
+                  sessions: route('sessions'),
 
-              <Dashboard23ServiceLauncher
-                locale={locale}
-                role={role}
-              />
+                  bookings: route('bookings'),
 
-            <DashboardOverview
-              locale={locale}
-              role={role}
-              profileName={
-                profile.display_name ||
-                t.title
-              }
-              links={{
-                sessions:
-                  route('sessions'),
+                  questions: route('questions'),
 
-                bookings:
-                  route('bookings'),
+                  messages: route('messages'),
 
-                questions:
-                  route('questions'),
+                  notifications: route('notifications'),
 
-                messages:
-                  route('messages'),
-
-                notifications:
-                  route('notifications'),
-
-                wallet:
-                  route(
-                    role === 'expert'
-                      ? 'earnings'
-                      : role === 'admin'
-                        ? 'finance'
-                        : 'wallet',
+                  wallet: route(
+                    role === 'expert' ? 'earnings' : role === 'admin' ? 'finance' : 'wallet',
                   ),
 
-                events:
-                  route('events'),
-              }}
-            />
+                  events: route('events'),
+                }}
+              />
             </>
           ) : (
             <section className="user-card">

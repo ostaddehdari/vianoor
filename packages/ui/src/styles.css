@@ -12,6 +12,7 @@
 @import './qna23.css';
 @import './events23.css';
 @import './talknow23.css';
+@import './redesign.css';
 :root {
   --green: var(--color-primary);
   --deep: var(--color-primary-strong);

@@ -7,7 +7,6 @@ import { useEffect, useState, useRef } from 'react';
 import { userApi } from './users-client';
 import { schedulingCopy } from './scheduling-copy';
 import { ThreeCalendar } from './three-calendar';
-import { threeCalendarCopy } from './three-calendar-copy';
 import { addDays } from './calendar-dates';
 import { DashboardDrawer } from './dashboard22-drawer';
 import { DashboardDataTable } from './dashboard22-table';

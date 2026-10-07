@@ -1,0 +1,14 @@
+{
+  "icons": 100,
+  "portraits": 16,
+  "patterns": 20,
+  "images": [
+    "hero.webp",
+    "host.webp",
+    "expert-black.webp",
+    "expert-woman.webp",
+    "expert-white.webp"
+  ],
+  "source": "user-supplied vianoor.zip",
+  "portrait_usage": "preset illustrations; never substitute for an uploaded identity photograph"
+}

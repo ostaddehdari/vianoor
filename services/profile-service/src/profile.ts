@@ -14,7 +14,29 @@ import {
 import { formSchema, defaultForm, validateAnswers, type ProfileForm } from './forms.js';
 const code = z.string().regex(/^[A-Za-z0-9]{13}$/);
 const avatarSchema = z.union([
-  z.object({ kind: z.literal('preset'), value: z.enum(['1', '2', '3', '4', '5']) }).strict(),
+  z
+    .object({
+      kind: z.literal('preset'),
+      value: z.enum([
+        '1',
+        '2',
+        '3',
+        '4',
+        '5',
+        '6',
+        '7',
+        '8',
+        '9',
+        '10',
+        '11',
+        '12',
+        '13',
+        '14',
+        '15',
+        '16',
+      ]),
+    })
+    .strict(),
   z.object({ kind: z.literal('upload'), value: z.string().uuid() }).strict(),
 ]);
 export async function initializeProfile(pool: Pool) {

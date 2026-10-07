@@ -1,5 +1,7 @@
 'use client';
 import { LanguageSwitcher } from './language-switcher';
+import { ArtworkIcon } from './design-assets';
+import { redesignCopy } from './redesign-copy';
 import { ThemeToggle } from './theme-toggle';
 import { PublicSocialLinks } from './site-settings';
 import { HomeExperience } from './home-experience';
@@ -58,11 +60,11 @@ function Brand({ locale }: { locale: Locale }) {
   return (
     <a className="brand" href={url(locale)}>
       <span className="brand-mark" aria-hidden="true">
-        ✺
+        <ArtworkIcon number={42} />
       </span>
       <span>
         {copy[locale]!.brand}
-        <small>{copy[locale]!.tagline}</small>
+        <small>{redesignCopy[locale]!.tagline}</small>
       </span>
     </a>
   );
@@ -175,50 +177,22 @@ function Header({ locale, path }: { locale: Locale; path: string }) {
 
   const nav = [
     ['', t.home],
-    ['services', t.services],
+    ['events', redesignCopy[locale]!.navEvents],
+    ['services', redesignCopy[locale]!.navServices],
     ['experts', t.experts],
-    [
-      'questions',
-      localizedText(
-        locale,
-        'shell.nav.questions',
-        'Questions',
-        'پرسش‌ها',
-      ),
-    ],
-    ['events', t.events],
-    [
-      'instant',
-      localizedText(
-        locale,
-        'shell.nav.instant',
-        'Talk now',
-        'مشاوره فوری',
-      ),
-    ],
-    [
-      'library',
-      localizedText(
-        locale,
-        'shell.nav.insights',
-        'Insights',
-        'دانستنی‌ها',
-      ),
-    ],
+    ['questions', localizedText(locale, 'shell.nav.questions', 'Questions', 'پرسش‌ها')],
+    ['instant', localizedText(locale, 'shell.nav.instant', 'Talk now', 'مشاوره فوری')],
+    ['library', localizedText(locale, 'shell.nav.insights', 'Insights', 'دانستنی‌ها')],
+    ['about', t.about],
+    ['contact', t.contact],
   ] as const;
 
   return (
     <>
-      <header
-        className={`site-header${scrolled ? ' scrolled' : ''}`}
-        data-public-shell="true"
-      >
+      <header className={`site-header${scrolled ? ' scrolled' : ''}`} data-public-shell="true">
         <Brand locale={locale} />
 
-        <nav
-          className="desktop-nav"
-          aria-label={t.navLabel}
-        >
+        <nav className="desktop-nav" aria-label={t.navLabel}>
           {nav.map(([p, label]) => (
             <a
               key={p}
@@ -256,15 +230,11 @@ function Header({ locale, path }: { locale: Locale; path: string }) {
           className="mobile-navigation"
           aria-label={t.navLabel}
           onKeyDown={(event) => {
-            if (event.key === 'Escape')
-              setOpen(false);
+            if (event.key === 'Escape') setOpen(false);
           }}
         >
           {nav.map(([p, label]) => (
-            <a
-              key={p}
-              href={url(locale, p)}
-            >
+            <a key={p} href={url(locale, p)}>
               {label}
               <Arrow />
             </a>
@@ -280,9 +250,9 @@ function Header({ locale, path }: { locale: Locale; path: string }) {
   );
 }
 function Footer({ locale }: { locale: Locale }) {
-  const t = copy[locale]!;
+  const t = redesignCopy[locale]!;
   return (
-    <footer className="site-footer">
+    <footer className="site-footer v24-footer">
       <div className="footer-grid">
         <div>
           <Brand locale={locale} />
@@ -290,72 +260,48 @@ function Footer({ locale }: { locale: Locale }) {
           <PublicSocialLinks locale={locale} />
         </div>
         <div>
-          <h3>{t.links}</h3>
+          <h3>{t.access}</h3>
           {[
-            ['experts', t.experts],
-            ['services', t.services],
-            ['about', t.about],
-            ['dashboards', t.dashboards],
-          ].map(([p, title]) => (
-            <a href={url(locale, p)} key={p}>
-              {title}
+            ['', t.home],
+            ['events', t.navEvents],
+            ['experts', t.consultationCta],
+            ['services', t.navServices],
+            ['library', t.library],
+          ].map(([path, label]) => (
+            <a key={path} href={url(locale, path)}>
+              {label}
             </a>
           ))}
         </div>
         <div>
-          <h3>{t.help}</h3>
+          <h3>{t.support}</h3>
           {[
-            ['help', t.help],
             ['faq', t.faq],
+            ['help', t.support],
             ['contact', t.contact],
             ['policies/privacy', t.privacy],
             ['policies/terms', t.terms],
-          ].map(([p, title]) => (
-            <a href={url(locale, p)} key={p}>
-              {title}
+          ].map(([path, label]) => (
+            <a key={path} href={url(locale, path)}>
+              {label}
             </a>
           ))}
         </div>
-        <div className="footer-note">
-          <Icon name="sparkles" />
-          <h3>{t.wellbeing}</h3>
-          <p>{t.wellbeingText}</p>
-          <Preview locale={locale} />
+        <div className="v24-footer-about">
+          <h3>{t.footerTitle}</h3>
+          <p>{t.tagline}</p>
+          <a href={url(locale, 'about')}>
+            {t.about}
+            <Arrow />
+          </a>
+          <LanguageSwitcher locale={locale} />
         </div>
       </div>
       <div className="footer-bottom">
         <span>{t.copyright}</span>
-        <span>FA / EN</span>
-        <ReleaseBadge locale={locale} />
+        <a href={url(locale)}>{t.tagline}</a>
       </div>
     </footer>
-  );
-}
-function SectionTitle({
-  locale,
-  title,
-  subtitle,
-  path,
-}: {
-  locale: Locale;
-  title: string;
-  subtitle?: string;
-  path?: string;
-}) {
-  return (
-    <div className="section-title">
-      <div>
-        <span className="section-stroke" />
-        <h2>{title}</h2>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-      {path && (
-        <a className="text-link" href={url(locale, path)}>
-          {copy[locale]!.viewAll}
-          <Arrow />
-        </a>
-      )}
-    </div>
   );
 }
 function ExpertCard({ locale, expert }: { locale: Locale; expert: (typeof experts)[number] }) {
@@ -1390,23 +1336,15 @@ export function PublicPageShell({
 }) {
   return (
     <>
-      <a
-        className="skip-link"
-        href="#main"
-      >
+      <a className="skip-link" href="#main">
         {copy[locale]!.skip}
       </a>
 
-      <Header
-        locale={locale}
-        path={path}
-      />
+      <Header locale={locale} path={path} />
 
       {children}
 
-      <Footer
-        locale={locale}
-      />
+      <Footer locale={locale} />
     </>
   );
 }

@@ -30,3 +30,5 @@ export {
   type ExpertProfileData,
   type ExpertProfileTaxon,
 } from './expert-profile';
+
+export { DesignAssetVariables } from './design-assets';

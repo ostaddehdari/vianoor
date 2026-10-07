@@ -102,13 +102,6 @@ type InstantRequest = {
 const uuid =
   z.string().uuid();
 
-const code =
-  z
-    .string()
-    .regex(
-      /^[A-Za-z0-9]{13}$/,
-    );
-
 const language =
   z
     .string()

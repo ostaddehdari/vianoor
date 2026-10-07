@@ -1,3 +1,4 @@
+import { DesignAssetVariables } from '@vianoor/ui';
 export const dynamic = 'force-dynamic';
 import { notFound } from 'next/navigation';
 import { isLocale, copy, LocalizationProvider, localeDirection } from '@vianoor/ui';
@@ -37,6 +38,7 @@ export default async function Layout({
       dir={(catalog?.language.direction.toLowerCase() as 'rtl' | 'ltr') ?? localeDirection(locale)}
     >
       <body>
+        <DesignAssetVariables />
         <LocalizationProvider catalog={catalog}>{children}</LocalizationProvider>
       </body>
     </html>

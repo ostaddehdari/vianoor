@@ -19,9 +19,6 @@ import {
   dashboard22OverviewCopy,
 } from './dashboard22-overview-copy';
 
-import {
-  schedulingCopy,
-} from './scheduling-copy';
 
 type Booking = {
   id: string;
@@ -370,10 +367,6 @@ export function DashboardOverview({
       locale
     ]!;
 
-  const schedule =
-    schedulingCopy[
-      locale
-    ]!;
 
   const [
     bookings,

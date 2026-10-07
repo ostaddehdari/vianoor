@@ -16,7 +16,6 @@ import {
   internalCall,
   internalRouter,
   principal,
-  requirePermission,
   ServiceError,
   transaction,
 } from '@vianoor/service-runtime';

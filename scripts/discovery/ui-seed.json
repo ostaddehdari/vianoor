@@ -9379,6 +9379,580 @@
     "ar": "Awaiting answer"
   },
   {
+    "key": "redesign24.about",
+    "module": "redesign24",
+    "en": "About us",
+    "fa": "درباره ما",
+    "ar": "About us"
+  },
+  {
+    "key": "redesign24.access",
+    "module": "redesign24",
+    "en": "Explore",
+    "fa": "دسترسی سریع",
+    "ar": "Explore"
+  },
+  {
+    "key": "redesign24.allDates",
+    "module": "redesign24",
+    "en": "Any date",
+    "fa": "همه تاریخ‌ها",
+    "ar": "Any date"
+  },
+  {
+    "key": "redesign24.allFormats",
+    "module": "redesign24",
+    "en": "All sessions",
+    "fa": "همه جلسات",
+    "ar": "All sessions"
+  },
+  {
+    "key": "redesign24.allLanguages",
+    "module": "redesign24",
+    "en": "All languages",
+    "fa": "همه زبان‌ها",
+    "ar": "All languages"
+  },
+  {
+    "key": "redesign24.allTopics",
+    "module": "redesign24",
+    "en": "All topics",
+    "fa": "همه موضوعات",
+    "ar": "All topics"
+  },
+  {
+    "key": "redesign24.communityText",
+    "module": "redesign24",
+    "en": "A welcoming place for scholars, learners and meaningful questions, across languages and cultures.",
+    "fa": "در کنار اساتید و یادگیرندگان، فراتر از زبان‌ها و مرزها؛ برای پرسش‌های معنادار و گفت‌وگوهای روشن.",
+    "ar": "A welcoming place for scholars, learners and meaningful questions, across languages and cultures."
+  },
+  {
+    "key": "redesign24.communityTitle",
+    "module": "redesign24",
+    "en": "Different voices. A shared search for understanding.",
+    "fa": "صداهای گوناگون، جست‌وجویی مشترک برای فهم",
+    "ar": "Different voices. A shared search for understanding."
+  },
+  {
+    "key": "redesign24.consultation",
+    "module": "redesign24",
+    "en": "Personal consultation",
+    "fa": "مشاوره تخصصی و فردی",
+    "ar": "Personal consultation"
+  },
+  {
+    "key": "redesign24.consultationCta",
+    "module": "redesign24",
+    "en": "Find a scholar",
+    "fa": "دریافت مشاوره",
+    "ar": "Find a scholar"
+  },
+  {
+    "key": "redesign24.consultationText",
+    "module": "redesign24",
+    "en": "Speak directly with a scholar for guidance tailored to your questions.",
+    "fa": "گفت‌وگوی مستقیم با اساتید و مشاوران، متناسب با پرسش و نیاز شما.",
+    "ar": "Speak directly with a scholar for guidance tailored to your questions."
+  },
+  {
+    "key": "redesign24.contact",
+    "module": "redesign24",
+    "en": "Contact us",
+    "fa": "تماس با ما",
+    "ar": "Contact us"
+  },
+  {
+    "key": "redesign24.copyright",
+    "module": "redesign24",
+    "en": "© Vianoor. All rights reserved.",
+    "fa": "© ویانور؛ تمامی حقوق محفوظ است.",
+    "ar": "© Vianoor. All rights reserved."
+  },
+  {
+    "key": "redesign24.date",
+    "module": "redesign24",
+    "en": "Session date",
+    "fa": "تاریخ جلسه",
+    "ar": "Session date"
+  },
+  {
+    "key": "redesign24.eyebrow",
+    "module": "redesign24",
+    "en": "Faith. Knowledge. A shared conversation.",
+    "fa": "ایمان، دانش و گفت‌وگویی مشترک",
+    "ar": "Faith. Knowledge. A shared conversation."
+  },
+  {
+    "key": "redesign24.faq",
+    "module": "redesign24",
+    "en": "FAQs",
+    "fa": "سؤالات متداول",
+    "ar": "FAQs"
+  },
+  {
+    "key": "redesign24.features.0",
+    "module": "redesign24",
+    "en": "Multilingual conversations",
+    "fa": "گفت‌وگوی چندزبانه",
+    "ar": "Multilingual conversations"
+  },
+  {
+    "key": "redesign24.features.1",
+    "module": "redesign24",
+    "en": "Live gatherings",
+    "fa": "نشست‌های زنده",
+    "ar": "Live gatherings"
+  },
+  {
+    "key": "redesign24.features.2",
+    "module": "redesign24",
+    "en": "Individual guidance",
+    "fa": "مشاوره فردی",
+    "ar": "Individual guidance"
+  },
+  {
+    "key": "redesign24.features.3",
+    "module": "redesign24",
+    "en": "A community of learners",
+    "fa": "جامعه‌ای از یادگیرندگان",
+    "ar": "A community of learners"
+  },
+  {
+    "key": "redesign24.footerText",
+    "module": "redesign24",
+    "en": "Conversations that connect people, faith and understanding. Join a session, ask a question or take the next step in your learning.",
+    "fa": "گفت‌وگویی برای پیوند آدم‌ها، ایمان و فهم. در یک نشست همراه شوید، پرسشی مطرح کنید یا قدم بعدی یادگیری خود را بردارید.",
+    "ar": "Conversations that connect people, faith and understanding. Join a session, ask a question or take the next step in your learning."
+  },
+  {
+    "key": "redesign24.footerTitle",
+    "module": "redesign24",
+    "en": "Vianoor",
+    "fa": "ویانور",
+    "ar": "Vianoor"
+  },
+  {
+    "key": "redesign24.format",
+    "module": "redesign24",
+    "en": "Session status",
+    "fa": "وضعیت جلسه",
+    "ar": "Session status"
+  },
+  {
+    "key": "redesign24.home",
+    "module": "redesign24",
+    "en": "Home",
+    "fa": "خانه",
+    "ar": "Home"
+  },
+  {
+    "key": "redesign24.hostCta",
+    "module": "redesign24",
+    "en": "Request to host a session",
+    "fa": "ثبت درخواست میزبانی",
+    "ar": "Request to host a session"
+  },
+  {
+    "key": "redesign24.hostMore",
+    "module": "redesign24",
+    "en": "Learn about hosting",
+    "fa": "درباره میزبانی بیشتر بدانید",
+    "ar": "Learn about hosting"
+  },
+  {
+    "key": "redesign24.hostSession",
+    "module": "redesign24",
+    "en": "Create a session",
+    "fa": "ایجاد نشست جدید (میزبان شوید)",
+    "ar": "Create a session"
+  },
+  {
+    "key": "redesign24.hostText",
+    "module": "redesign24",
+    "en": "Share an idea, invite a scholar and create a space for people to learn together.",
+    "fa": "دانش، تجربه و دیدگاه‌های ارزشمند خود را با دیگران به اشتراک بگذارید؛ یک استاد دعوت کنید و گفت‌وگویی تازه بسازید.",
+    "ar": "Share an idea, invite a scholar and create a space for people to learn together."
+  },
+  {
+    "key": "redesign24.hostTitle",
+    "module": "redesign24",
+    "en": "You can bring a conversation to life.",
+    "fa": "شما هم می‌توانید\nمیزبان یک نشست باشید.",
+    "ar": "You can bring a conversation to life."
+  },
+  {
+    "key": "redesign24.instant",
+    "module": "redesign24",
+    "en": "Talk now",
+    "fa": "مشاوره فوری",
+    "ar": "Talk now"
+  },
+  {
+    "key": "redesign24.instantCta",
+    "module": "redesign24",
+    "en": "Start a conversation",
+    "fa": "شروع گفت‌وگو",
+    "ar": "Start a conversation"
+  },
+  {
+    "key": "redesign24.instantText",
+    "module": "redesign24",
+    "en": "Connect with an available expert through the consultation queue.",
+    "fa": "از مسیر صف مشاوره، با یکی از کارشناسان در دسترس گفت‌وگو کنید.",
+    "ar": "Connect with an available expert through the consultation queue."
+  },
+  {
+    "key": "redesign24.intro",
+    "module": "redesign24",
+    "en": "Meet scholars and thoughtful voices from across the world. Explore faith, ask meaningful questions and learn together, in your language.",
+    "fa": "گفت‌وگویی زنده، فرصتی برای یادگیری و حضور در کنار اساتید و اندیشمندان جهان؛ به زبان شما.",
+    "ar": "Meet scholars and thoughtful voices from across the world. Explore faith, ask meaningful questions and learn together, in your language."
+  },
+  {
+    "key": "redesign24.join",
+    "module": "redesign24",
+    "en": "View & join session",
+    "fa": "مشاهده و شرکت در جلسه",
+    "ar": "View & join session"
+  },
+  {
+    "key": "redesign24.language",
+    "module": "redesign24",
+    "en": "Session language",
+    "fa": "زبان جلسه",
+    "ar": "Session language"
+  },
+  {
+    "key": "redesign24.library",
+    "module": "redesign24",
+    "en": "Articles & knowledge",
+    "fa": "بانک مقالات و دانشنامه",
+    "ar": "Articles & knowledge"
+  },
+  {
+    "key": "redesign24.libraryCta",
+    "module": "redesign24",
+    "en": "Explore the library",
+    "fa": "مشاهده مقالات",
+    "ar": "Explore the library"
+  },
+  {
+    "key": "redesign24.libraryText",
+    "module": "redesign24",
+    "en": "Explore resources and thoughtful reading on faith and life.",
+    "fa": "منابع و خواندنی‌های مرتبط با دین، اندیشه و زندگی.",
+    "ar": "Explore resources and thoughtful reading on faith and life."
+  },
+  {
+    "key": "redesign24.live",
+    "module": "redesign24",
+    "en": "Live now",
+    "fa": "در حال برگزاری",
+    "ar": "Live now"
+  },
+  {
+    "key": "redesign24.liveSessions",
+    "module": "redesign24",
+    "en": "Explore live sessions",
+    "fa": "مشاهده جلسات زنده",
+    "ar": "Explore live sessions"
+  },
+  {
+    "key": "redesign24.loading",
+    "module": "redesign24",
+    "en": "Loading sessions…",
+    "fa": "در حال دریافت نشست‌ها…",
+    "ar": "Loading sessions…"
+  },
+  {
+    "key": "redesign24.navEvents",
+    "module": "redesign24",
+    "en": "Live sessions",
+    "fa": "نشست‌های علمی و گروهی",
+    "ar": "Live sessions"
+  },
+  {
+    "key": "redesign24.navServices",
+    "module": "redesign24",
+    "en": "Other services",
+    "fa": "سایر خدمات",
+    "ar": "Other services"
+  },
+  {
+    "key": "redesign24.noSessions",
+    "module": "redesign24",
+    "en": "No public sessions match these filters yet.",
+    "fa": "هنوز نشست عمومی مطابق این فیلترها وجود ندارد.",
+    "ar": "No public sessions match these filters yet."
+  },
+  {
+    "key": "redesign24.noSessionsText",
+    "module": "redesign24",
+    "en": "Browse all sessions or start a conversation by hosting your own.",
+    "fa": "همه نشست‌ها را ببینید یا میزبان گفت‌وگویی تازه باشید.",
+    "ar": "Browse all sessions or start a conversation by hosting your own."
+  },
+  {
+    "key": "redesign24.online",
+    "module": "redesign24",
+    "en": "Online",
+    "fa": "آنلاین",
+    "ar": "Online"
+  },
+  {
+    "key": "redesign24.portraits",
+    "module": "redesign24",
+    "en": "Illustrative community portraits",
+    "fa": "تصاویر نمونهٔ اعضای جامعه",
+    "ar": "Illustrative community portraits"
+  },
+  {
+    "key": "redesign24.presenter",
+    "module": "redesign24",
+    "en": "Presenter",
+    "fa": "استاد",
+    "ar": "Presenter"
+  },
+  {
+    "key": "redesign24.privacy",
+    "module": "redesign24",
+    "en": "Privacy policy",
+    "fa": "حریم خصوصی",
+    "ar": "Privacy policy"
+  },
+  {
+    "key": "redesign24.questions",
+    "module": "redesign24",
+    "en": "Questions & answers",
+    "fa": "سامانه پرسش و پاسخ",
+    "ar": "Questions & answers"
+  },
+  {
+    "key": "redesign24.questionsCta",
+    "module": "redesign24",
+    "en": "Ask your question",
+    "fa": "طرح سؤال",
+    "ar": "Ask your question"
+  },
+  {
+    "key": "redesign24.questionsText",
+    "module": "redesign24",
+    "en": "Ask a question and explore answers from religious specialists.",
+    "fa": "طرح سؤال و دریافت پاسخ از متخصصان دینی.",
+    "ar": "Ask a question and explore answers from religious specialists."
+  },
+  {
+    "key": "redesign24.quote",
+    "module": "redesign24",
+    "en": "A space for learning, listening and bringing people closer.",
+    "fa": "فضایی برای آموختن، شنیدن و نزدیک‌تر شدن به یکدیگر",
+    "ar": "A space for learning, listening and bringing people closer."
+  },
+  {
+    "key": "redesign24.reset",
+    "module": "redesign24",
+    "en": "Clear filters",
+    "fa": "پاک کردن فیلترها",
+    "ar": "Clear filters"
+  },
+  {
+    "key": "redesign24.retry",
+    "module": "redesign24",
+    "en": "Try again",
+    "fa": "تلاش دوباره",
+    "ar": "Try again"
+  },
+  {
+    "key": "redesign24.sampleLabel",
+    "module": "redesign24",
+    "en": "Design preview — illustrative sessions and portraits",
+    "fa": "پیش‌نمایش طراحی؛ نشست‌ها و چهره‌ها نمونه هستند",
+    "ar": "Design preview — illustrative sessions and portraits"
+  },
+  {
+    "key": "redesign24.sampleLanguages.0",
+    "module": "redesign24",
+    "en": "Persian",
+    "fa": "فارسی",
+    "ar": "Persian"
+  },
+  {
+    "key": "redesign24.sampleLanguages.1",
+    "module": "redesign24",
+    "en": "Arabic",
+    "fa": "عربی",
+    "ar": "Arabic"
+  },
+  {
+    "key": "redesign24.sampleLanguages.2",
+    "module": "redesign24",
+    "en": "English",
+    "fa": "انگلیسی",
+    "ar": "English"
+  },
+  {
+    "key": "redesign24.sampleNames.0",
+    "module": "redesign24",
+    "en": "Scholar A",
+    "fa": "استاد نمونه اول",
+    "ar": "Scholar A"
+  },
+  {
+    "key": "redesign24.sampleNames.1",
+    "module": "redesign24",
+    "en": "Scholar B",
+    "fa": "استاد نمونه دوم",
+    "ar": "Scholar B"
+  },
+  {
+    "key": "redesign24.sampleNames.2",
+    "module": "redesign24",
+    "en": "Scholar C",
+    "fa": "استاد نمونه سوم",
+    "ar": "Scholar C"
+  },
+  {
+    "key": "redesign24.sampleSession",
+    "module": "redesign24",
+    "en": "Illustrative session",
+    "fa": "نشست نمونه",
+    "ar": "Illustrative session"
+  },
+  {
+    "key": "redesign24.sampleTitles.0",
+    "module": "redesign24",
+    "en": "Faith, family & everyday life",
+    "fa": "معنویت، خانواده و سبک زندگی",
+    "ar": "Faith, family & everyday life"
+  },
+  {
+    "key": "redesign24.sampleTitles.1",
+    "module": "redesign24",
+    "en": "Understanding Islam in a changing world",
+    "fa": "بازشناسی اسلام در جهان جدید",
+    "ar": "Understanding Islam in a changing world"
+  },
+  {
+    "key": "redesign24.sampleTitles.2",
+    "module": "redesign24",
+    "en": "A conversation between faiths and cultures",
+    "fa": "گفت‌وگوی ادیان و فرهنگ‌ها",
+    "ar": "A conversation between faiths and cultures"
+  },
+  {
+    "key": "redesign24.search",
+    "module": "redesign24",
+    "en": "Search a topic, scholar or keyword…",
+    "fa": "جست‌وجوی موضوع، استاد یا کلیدواژه…",
+    "ar": "Search a topic, scholar or keyword…"
+  },
+  {
+    "key": "redesign24.searchButton",
+    "module": "redesign24",
+    "en": "Search",
+    "fa": "جست‌وجو",
+    "ar": "Search"
+  },
+  {
+    "key": "redesign24.servicesSubtitle",
+    "module": "redesign24",
+    "en": "Choose the conversation that suits you.",
+    "fa": "پاسخ خود را از مسیر مناسب پیدا کنید.",
+    "ar": "Choose the conversation that suits you."
+  },
+  {
+    "key": "redesign24.servicesTitle",
+    "module": "redesign24",
+    "en": "More ways to find your answer",
+    "fa": "دیگر خدمات ویانور",
+    "ar": "More ways to find your answer"
+  },
+  {
+    "key": "redesign24.sessionsSubtitle",
+    "module": "redesign24",
+    "en": "Live and upcoming conversations from the Vianoor community.",
+    "fa": "فرصتی برای شنیدن، پرسیدن و آموختن در کنار یکدیگر.",
+    "ar": "Live and upcoming conversations from the Vianoor community."
+  },
+  {
+    "key": "redesign24.sessionsTitle",
+    "module": "redesign24",
+    "en": "Gather, listen & discover",
+    "fa": "نشست‌های ویژه و گروهی ویانور",
+    "ar": "Gather, listen & discover"
+  },
+  {
+    "key": "redesign24.support",
+    "module": "redesign24",
+    "en": "Help & support",
+    "fa": "راهنما و پشتیبانی",
+    "ar": "Help & support"
+  },
+  {
+    "key": "redesign24.tagline",
+    "module": "redesign24",
+    "en": "A brighter way to understand faith",
+    "fa": "راهی روشن‌تر به فهم دین",
+    "ar": "A brighter way to understand faith"
+  },
+  {
+    "key": "redesign24.terms",
+    "module": "redesign24",
+    "en": "Terms of use",
+    "fa": "شرایط استفاده",
+    "ar": "Terms of use"
+  },
+  {
+    "key": "redesign24.title",
+    "module": "redesign24",
+    "en": "Live conversations.\nA brighter understanding.",
+    "fa": "نشست‌های آنلاین\nو بین‌المللی ویانور",
+    "ar": "Live conversations.\nA brighter understanding."
+  },
+  {
+    "key": "redesign24.today",
+    "module": "redesign24",
+    "en": "Today",
+    "fa": "امروز",
+    "ar": "Today"
+  },
+  {
+    "key": "redesign24.topic",
+    "module": "redesign24",
+    "en": "Session topic",
+    "fa": "موضوع جلسه",
+    "ar": "Session topic"
+  },
+  {
+    "key": "redesign24.unavailable",
+    "module": "redesign24",
+    "en": "Sessions could not be loaded. Please try again.",
+    "fa": "دریافت نشست‌ها ممکن نشد. دوباره تلاش کنید.",
+    "ar": "Sessions could not be loaded. Please try again."
+  },
+  {
+    "key": "redesign24.upcoming",
+    "module": "redesign24",
+    "en": "Upcoming",
+    "fa": "به‌زودی",
+    "ar": "Upcoming"
+  },
+  {
+    "key": "redesign24.viewAll",
+    "module": "redesign24",
+    "en": "View all sessions",
+    "fa": "مشاهده همه جلسات",
+    "ar": "View all sessions"
+  },
+  {
+    "key": "redesign24.week",
+    "module": "redesign24",
+    "en": "Next 7 days",
+    "fa": "هفت روز آینده",
+    "ar": "Next 7 days"
+  },
+  {
     "key": "release.installed",
     "module": "release",
     "en": "Installed version",
