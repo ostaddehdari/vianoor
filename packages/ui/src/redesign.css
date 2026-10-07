@@ -1396,3 +1396,33 @@ html body .v24-session-photo .scholar-portrait {
   object-fit: cover;
   border-radius: 0;
 }
+
+/* stage24-pattern-opacity-fix */
+.v24-hero:before,
+.v24-host-copy:before,
+.v24-footer:before,
+html body :is(.dash22-sidebar, .sidebar):before {
+  opacity: 0.05;
+}
+
+.v24-service {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--color-surface) 95%, transparent),
+      color-mix(in srgb, var(--color-surface) 95%, transparent)
+    ),
+    var(--v-pattern-2);
+}
+
+html[data-theme='dark'] body .v24-service {
+  background-image:
+    linear-gradient(
+      color-mix(in srgb, var(--color-surface) 95%, transparent),
+      color-mix(in srgb, var(--color-surface) 95%, transparent)
+    ),
+    var(--v-pattern-1);
+}
+
+html body .v24-footer .footer-grid {
+  margin-top: 30px;
+}
