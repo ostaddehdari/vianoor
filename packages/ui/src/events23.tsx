@@ -23,10 +23,6 @@ import {
   WebinarLiveRoom,
 } from './webinar23-live';
 
-import {
-  seededEvents,
-} from './seeded-public-data';
-
 type EventRow = {
   id: string;
   presenter_code: string;
@@ -307,20 +303,18 @@ export function EventsExperience({
   }
 
   async function loadList() {
-    let rows: EventRow[];
-
-    try {
-      rows = await userApi<EventRow[]>(
+    const rows =
+      await userApi<
+        EventRow[]
+      >(
         'events/public?' +
           new URLSearchParams({
-            language: locale,
-            limit: '50',
+            language:
+              locale,
+            limit:
+              '50',
           }),
       );
-      if (!rows.length) rows = seededEvents(locale);
-    } catch {
-      rows = seededEvents(locale);
-    }
 
     setList(
       rows,
@@ -362,17 +356,9 @@ export function EventsExperience({
         )}`,
       );
     } catch {
-      const local = list.find((item) => item.id === id);
-      if (local) {
-        setSelected(local);
-        window.history.replaceState(
-          null,
-          '',
-          `${usersBase}/${locale}/events?id=${encodeURIComponent(id)}`,
-        );
-      } else {
-        setError(t.error);
-      }
+      setError(
+        t.error,
+      );
     } finally {
       setBusy(
         false,

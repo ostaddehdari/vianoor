@@ -59,12 +59,12 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
           : path[0] === 'instant' && instantPreview
             ? instantPreview
             : path[0] === 'payments' && paymentPreview
-            ? paymentPreview
-            : path[0] === 'communications' && messagingPreview
-              ? messagingPreview
-              : path[0] === 'support' && supportPreview
-                ? supportPreview
-                : gateway;
+              ? paymentPreview
+              : path[0] === 'communications' && messagingPreview
+                ? messagingPreview
+                : path[0] === 'support' && supportPreview
+                  ? supportPreview
+                  : gateway;
   if (!base || !key || key.length < 48 || !upstream) return fail('NOT_CONFIGURED', 503);
   const publicUrl = new URL(base);
   const secure = publicUrl.protocol === 'https:';
@@ -95,7 +95,9 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
       (path[0] === 'questions' && path[1] === 'public') ||
       (path[0] === 'events' && path[1] === 'public') ||
       (path[0] === 'instant' && path[1] === 'public') ||
-      (path[0] === 'site-settings' && path[1] === 'social-links' && req.nextUrl.searchParams.get('admin') !== '1') ||
+      (path[0] === 'site-settings' &&
+        path[1] === 'social-links' &&
+        req.nextUrl.searchParams.get('admin') !== '1') ||
       (path[0] === 'localization' && ['bundle', 'translation'].includes(path[1] ?? '')) ||
       (path[0] === 'search' && path[1] === 'experts') ||
       (path[0] === 'experts' && path[1] === 'public') ||
@@ -145,7 +147,9 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
         signal: AbortSignal.timeout(
           recordingStream
             ? 600000
-            : ['matching', 'payments', 'finance', 'payouts', 'disputes'].includes(path[0]!)
+            : ['search', 'matching', 'payments', 'finance', 'payouts', 'disputes'].includes(
+                  path[0]!,
+                )
               ? 65000
               : 20000,
         ),

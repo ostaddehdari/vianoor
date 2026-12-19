@@ -157,7 +157,10 @@ export async function publicProjection(
     );
     const localized = filter(await variants(pool, 'expert', row.id, row.profile)),
       locale = input.locale ?? 'en';
-    const profile = localized.translations[locale] ?? localized.translations.en ?? localized.source;
+    const profile = {
+      ...(localized.translations[locale] ?? localized.translations.en ?? localized.source),
+      ...(typeof row.profile.image_id === 'string' ? { image_id: row.profile.image_id } : {}),
+    };
     const services = [];
     for (const offering of offerings) {
       const translated = filter(await variants(pool, 'service', offering.id, offering.details));
@@ -199,7 +202,10 @@ export function discoveryRouter(pool: Pool) {
     '/internal/discovery/projection',
     endpoint(async (req, res) => {
       const input = z
-        .object({ offset: z.coerce.number().int().min(0).max(100000).default(0) })
+        .object({
+          offset: z.coerce.number().int().min(0).max(100000).default(0),
+          locale: language.default('en'),
+        })
         .strict()
         .parse(req.query);
       res.json({ data: await publicProjection(pool, input) });

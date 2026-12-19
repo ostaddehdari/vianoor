@@ -304,6 +304,10 @@ export function questionRouter(
         req,
         res,
       ) => {
+        // Older dashboard and expert-profile clients request only `expert`
+        // (or no query) and expect an array. The Stage23 feed supplies paging
+        // or filter parameters and expects { items, next_offset }.
+        const paginated = Object.keys(req.query).some((key) => key !== 'expert');
         const input =
           z
             .object({
@@ -411,13 +415,13 @@ export function questionRouter(
             !expertId
           ) {
             res.json({
-              data: {
+              data: paginated ? {
                 items:
                   [],
 
                 next_offset:
                   null,
-              },
+              } : [],
             });
 
             return;
@@ -575,7 +579,7 @@ export function questionRouter(
           input.limit;
 
         res.json({
-          data: {
+          data: paginated ? {
             items:
               rows.slice(
                 0,
@@ -587,7 +591,10 @@ export function questionRouter(
                 ? input.offset +
                   input.limit
                 : null,
-          },
+          } : rows.slice(0, input.limit).map((row) => ({
+            ...row,
+            answer: row.legacy_answer,
+          })),
         });
       },
     ),

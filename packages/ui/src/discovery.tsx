@@ -1,38 +1,18 @@
 'use client';
 
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
-import {
-  userApi,
-  usersBase,
-} from './users-client';
+import { userApi, usersBase } from './users-client';
 
-import {
-  discoveryCopy,
-} from './discovery-copy';
+import { discoveryCopy } from './discovery-copy';
 
-import {
-  Icon,
-} from './icons';
+import { Icon } from './icons';
 
-import {
-  languageValue,
-} from './localization-runtime';
+import { languageValue } from './localization-runtime';
 
-import {
-  portraitForExpert,
-  seededExperts,
-  seededLanguages,
-  seededTaxonomy,
-} from './seeded-public-data';
-
-import {
-  suppliedPortrait,
-} from './design-assets';
+import { ExpertAssetImage } from './scholars';
+import { suppliedPortrait } from './design-assets';
+import { portraitForExpert } from './expert-portraits';
 
 type Language = {
   code: string;
@@ -42,10 +22,7 @@ type Language = {
 
 type Taxon = {
   id: string;
-  kind:
-    | 'specialty'
-    | 'category'
-    | 'language';
+  kind: 'specialty' | 'category' | 'language';
 
   label: {
     fa?: string;
@@ -75,9 +52,9 @@ type Service = {
 type Result = {
   code: string;
   slug: string;
-  portrait?: number;
 
   profile: {
+    image_id?: string;
     display_name?: string;
     title?: string;
     short_bio?: string;
@@ -106,14 +83,6 @@ type SearchResponse = {
   next_offset: number | null;
 };
 
-type PublicExpert = {
-  public_id: string;
-  slug: string;
-  display_name?: string;
-  title?: string;
-  short_bio?: string;
-};
-
 type Availability = {
   expert_code: string;
 
@@ -135,909 +104,331 @@ type Rating = {
 type Presence = {
   expert_code: string;
 
-  state:
-    | 'ONLINE'
-    | 'AWAY'
-    | 'OFFLINE';
+  state: 'ONLINE' | 'AWAY' | 'OFFLINE';
 };
 
-type Sort =
-  | 'recommended'
-  | 'earliest'
-  | 'rating'
-  | 'price';
+type Sort = 'recommended' | 'earliest' | 'rating' | 'price';
 
-const initials = (
-  value: string,
-) =>
+const initials = (value: string) =>
   value
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map(
-      (part) =>
-        part[0] ?? '',
-    )
+    .map((part) => part[0] ?? '')
     .join('')
     .toUpperCase();
 
-function minimumPrice(
-  item: Result,
-) {
-  const values =
-    item.services
-      .map(
-        (service) => ({
-          amount:
-            service.price_minor,
+function minimumPrice(item: Result) {
+  const values = item.services
+    .map((service) => ({
+      amount: service.price_minor,
 
-          currency:
-            service.currency,
-        }),
-      )
-      .filter(
-        (value) =>
-          Number.isFinite(
-            value.amount,
-          ),
-      )
-      .sort(
-        (a, b) =>
-          a.amount -
-          b.amount,
-      );
+      currency: service.currency,
+    }))
+    .filter((value) => Number.isFinite(value.amount))
+    .sort((a, b) => a.amount - b.amount);
 
-  return (
-    values[0] ??
-    null
-  );
+  return values[0] ?? null;
 }
 
-function money(
-  locale: string,
-  amount: number,
-  currency: string,
-) {
+function money(locale: string, amount: number, currency: string) {
   try {
-    return new Intl.NumberFormat(
-      locale,
-      {
-        style:
-          'currency',
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
 
-        currency:
-          currency ||
-          'USD',
+      currency: currency || 'USD',
 
-        maximumFractionDigits:
-          2,
-      },
-    ).format(
-      amount /
-        (
-          [
-            'USD',
-            'EUR',
-            'GBP',
-            'CAD',
-            'AUD',
-          ].includes(
-            currency,
-          )
-            ? 100
-            : 1
-        ),
-    );
+      maximumFractionDigits: 2,
+    }).format(amount / (['USD', 'EUR', 'GBP', 'CAD', 'AUD'].includes(currency) ? 100 : 1));
   } catch {
-    return (
-      `${amount} ${currency}`
-    );
+    return `${amount} ${currency}`;
   }
 }
 
-export function ExpertDiscovery({
-  locale,
-}: {
-  locale: string;
-}) {
-  const t =
-    discoveryCopy[locale]!;
+export function ExpertDiscovery({ locale }: { locale: string }) {
+  const t = discoveryCopy[locale]!;
+  const requestSequence = useRef(0);
 
-  const [
-    languages,
-    setLanguages,
-  ] = useState<Language[]>([]);
+  const [languages, setLanguages] = useState<Language[]>([]);
 
-  const [
-    taxonomy,
-    setTaxonomy,
-  ] = useState<Taxon[]>([]);
+  const [taxonomy, setTaxonomy] = useState<Taxon[]>([]);
 
-  const [
-    query,
-    setQuery,
-  ] = useState('');
+  const [query, setQuery] = useState('');
 
-  const [
-    appliedQuery,
-    setAppliedQuery,
-  ] = useState('');
+  const [spoken, setSpoken] = useState('');
 
-  const [
-    spoken,
-    setSpoken,
-  ] = useState('');
+  const [specialty, setSpecialty] = useState('');
 
-  const [
-    specialty,
-    setSpecialty,
-  ] = useState('');
+  const [topic, setTopic] = useState('');
 
-  const [
-    topic,
-    setTopic,
-  ] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
 
-  const [
-    maxPrice,
-    setMaxPrice,
-  ] = useState('');
+  const [onlineOnly, setOnlineOnly] = useState(false);
 
-  const [
-    onlineOnly,
-    setOnlineOnly,
-  ] = useState(false);
+  const [todayOnly, setTodayOnly] = useState(false);
 
-  const [
-    todayOnly,
-    setTodayOnly,
-  ] = useState(false);
+  const [minimumRating, setMinimumRating] = useState('');
 
-  const [
-    minimumRating,
-    setMinimumRating,
-  ] = useState('');
+  const [sort, setSort] = useState<Sort>('recommended');
 
-  const [
-    sort,
-    setSort,
-  ] = useState<Sort>(
-    'recommended',
-  );
+  const [timezone, setTimezone] = useState('UTC');
 
-  const [
-    timezone,
-    setTimezone,
-  ] = useState('UTC');
+  const [items, setItems] = useState<Result[]>([]);
 
-  const [
-    items,
-    setItems,
-  ] = useState<Result[]>([]);
+  const [next, setNext] = useState<number | null>(null);
 
-  const [
-    next,
-    setNext,
-  ] = useState<
-    number | null
-  >(null);
+  const [availability, setAvailability] = useState<Record<string, Availability>>({});
 
-  const [
-    availability,
-    setAvailability,
-  ] = useState<
-    Record<string, Availability>
-  >({});
+  const [ratings, setRatings] = useState<Record<string, Rating>>({});
 
-  const [
-    ratings,
-    setRatings,
-  ] = useState<
-    Record<string, Rating>
-  >({});
+  const [presence, setPresence] = useState<Record<string, Presence>>({});
 
-  const [
-    presence,
-    setPresence,
-  ] = useState<
-    Record<string, Presence>
-  >({});
+  const [busy, setBusy] = useState(false);
 
-  const [
-    busy,
-    setBusy,
-  ] = useState(false);
-
-  const [
-    error,
-    setError,
-  ] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    setTimezone(
-      Intl
-        .DateTimeFormat()
-        .resolvedOptions()
-        .timeZone ||
-        'UTC',
+    setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+
+    const params = new URLSearchParams(window.location.search);
+
+    setQuery(params.get('q') ?? '');
+
+    setSpoken(params.get('spoken_language') ?? '');
+
+    setSpecialty(params.get('specialty') ?? '');
+
+    setTopic(params.get('topic') ?? '');
+
+    void Promise.allSettled([userApi<Language[]>('languages'), userApi<Taxon[]>('taxonomy')]).then(
+      ([languageRows, taxonRows]) => {
+        if (languageRows.status === 'fulfilled') setLanguages(languageRows.value);
+        if (taxonRows.status === 'fulfilled') setTaxonomy(taxonRows.value);
+      },
     );
 
-    const params =
-      new URLSearchParams(
-        window.location.search,
-      );
+    void load(0, params);
+  }, [locale]);
 
-    setQuery(
-      params.get('q') ??
-        '',
-    );
+  async function enrich(rows: Result[], sequence: number) {
+    const codes = rows.map((item) => item.code);
 
-    setAppliedQuery(
-      params.get('q') ??
-        '',
-    );
+    if (!codes.length) return;
 
-    setSpoken(
-      params.get(
-        'spoken_language',
-      ) ??
-        '',
-    );
+    const joined = codes.join(',');
 
-    setSpecialty(
-      params.get(
-        'specialty',
-      ) ??
-        '',
-    );
+    const [availabilityResult, ratingResult, presenceResult] = await Promise.allSettled([
+      userApi<Availability[]>(
+        'availability/public?' +
+          new URLSearchParams({
+            experts: joined,
 
-    setTopic(
-      params.get(
-        'topic',
-      ) ??
-        '',
-    );
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || timezone,
 
-    void Promise.allSettled([
-      userApi<Language[]>(
-        'languages',
+            days: '7',
+          }),
       ),
 
-      userApi<Taxon[]>(
-        'taxonomy',
+      userApi<Rating[]>(
+        'ratings/public?' +
+          new URLSearchParams({
+            experts: joined,
+          }),
       ),
-    ]).then(([
-      languageRows,
-      taxonRows,
-    ]) => {
-      setLanguages(
-        languageRows.status === 'fulfilled' && languageRows.value.length
-          ? languageRows.value
-          : seededLanguages,
-      );
-      setTaxonomy(
-        taxonRows.status === 'fulfilled' && taxonRows.value.length
-          ? taxonRows.value
-          : seededTaxonomy,
-      );
-    });
 
-    void load(
-      0,
-      params,
-    );
-  }, [
-    locale,
-  ]);
+      userApi<Presence[]>(
+        'presence/public?' +
+          new URLSearchParams({
+            experts: joined,
+          }),
+      ),
+    ]);
 
-  async function enrich(
-    rows: Result[],
-  ) {
-    const codes =
-      rows
-        .map(
-          (item) =>
-            item.code,
-        )
-        .slice(
-          0,
-          50,
-        );
+    if (sequence !== requestSequence.current) return;
+    if (availabilityResult.status === 'fulfilled')
+      setAvailability((previous) => ({
+        ...previous,
+        ...Object.fromEntries(availabilityResult.value.map((item) => [item.expert_code, item])),
+      }));
 
-    if (!codes.length) {
-      setAvailability(
-        {},
-      );
+    if (ratingResult.status === 'fulfilled')
+      setRatings((previous) => ({
+        ...previous,
+        ...Object.fromEntries(ratingResult.value.map((item) => [item.expert_code, item])),
+      }));
 
-      setRatings(
-        {},
-      );
-
-      setPresence(
-        {},
-      );
-
-      return;
-    }
-
-    const seededCodes = new Set(
-      seededExperts(locale).map((item) => item.code),
-    );
-    const seededRows = rows.filter((item) => seededCodes.has(item.code));
-    if (seededRows.length) {
-      const start = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
-      const end = new Date(Date.now() + 25 * 60 * 60 * 1000).toISOString();
-      setAvailability(Object.fromEntries(seededRows.map((item, index) => [
-        item.code,
-        {
-          expert_code: item.code,
-          earliest: {
-            service_id: item.services[0]?.id ?? '',
-            start_at: start,
-            end_at: end,
-          },
-          available_today: index % 2 === 0,
-        },
-      ])));
-      setRatings(Object.fromEntries(seededRows.map((item, index) => [
-        item.code,
-        { expert_code: item.code, average: 4.9 - index * 0.1, count: 18 + index * 7 },
-      ])));
-      setPresence(Object.fromEntries(seededRows.map((item, index) => [
-        item.code,
-        {
-          expert_code: item.code,
-          state: (index < 2 ? 'ONLINE' : index < 4 ? 'AWAY' : 'OFFLINE') as Presence['state'],
-        },
-      ])));
-    }
-
-    const joined =
-      codes.join(',');
-
-    const [
-      availabilityResult,
-      ratingResult,
-      presenceResult,
-    ] =
-      await Promise.allSettled([
-        userApi<
-          Availability[]
-        >(
-          'availability/public?' +
-            new URLSearchParams({
-              experts:
-                joined,
-
-              timezone,
-
-              days:
-                '7',
-            }),
-        ),
-
-        userApi<
-          Rating[]
-        >(
-          'ratings/public?' +
-            new URLSearchParams({
-              experts:
-                joined,
-            }),
-        ),
-
-        userApi<
-          Presence[]
-        >(
-          'presence/public?' +
-            new URLSearchParams({
-              experts:
-                joined,
-            }),
-        ),
-      ]);
-
-    if (
-      availabilityResult.status ===
-      'fulfilled'
-    )
-      setAvailability(
-        Object.fromEntries(
-          availabilityResult.value.map(
-            (item) => [
-              item.expert_code,
-              item,
-            ],
-          ),
-        ),
-      );
-
-    if (
-      ratingResult.status ===
-      'fulfilled'
-    )
-      setRatings(
-        Object.fromEntries(
-          ratingResult.value.map(
-            (item) => [
-              item.expert_code,
-              item,
-            ],
-          ),
-        ),
-      );
-
-    if (
-      presenceResult.status ===
-      'fulfilled'
-    )
-      setPresence(
-        Object.fromEntries(
-          presenceResult.value.map(
-            (item) => [
-              item.expert_code,
-              item,
-            ],
-          ),
-        ),
-      );
+    if (presenceResult.status === 'fulfilled')
+      setPresence((previous) => ({
+        ...previous,
+        ...Object.fromEntries(presenceResult.value.map((item) => [item.expert_code, item])),
+      }));
   }
 
-  async function load(
-    offset = 0,
-    initial?: URLSearchParams,
-  ) {
-    setBusy(
-      true,
-    );
+  async function load(offset = 0, initial?: URLSearchParams) {
+    const sequence = ++requestSequence.current;
+    setBusy(true);
 
-    setError(
-      '',
-    );
+    setError('');
 
     try {
-      const initialQuery =
-        initial?.get('q') ??
-        query;
+      const initialQuery = initial?.get('q') ?? query;
 
-      const initialSpoken =
-        initial?.get(
-          'spoken_language',
-        ) ??
-        spoken;
+      const initialSpoken = initial?.get('spoken_language') ?? spoken;
 
-      const initialSpecialty =
-        initial?.get(
-          'specialty',
-        ) ??
-        specialty;
+      const initialSpecialty = initial?.get('specialty') ?? specialty;
 
-      const params =
-        new URLSearchParams({
-          q:
-            initialQuery,
+      const params = new URLSearchParams({
+        q: initialQuery,
 
-          language:
-            locale,
+        language: locale,
 
-          offset:
-            String(
-              offset,
-            ),
+        offset: String(offset),
 
-          limit:
-            '50',
+        limit: '50',
 
-          ...(
-            initialSpoken
-              ? {
-                  spoken_language:
-                    initialSpoken,
-                }
-              : {}
-          ),
+        ...(initialSpoken
+          ? {
+              spoken_language: initialSpoken,
+            }
+          : {}),
 
-          ...(
-            initialSpecialty
-              ? {
-                  specialty:
-                    initialSpecialty,
-                }
-              : {}
-          ),
-        });
+        ...(initialSpecialty
+          ? {
+              specialty: initialSpecialty,
+            }
+          : {}),
+      });
 
-      let response: SearchResponse;
+      const response = await userApi<SearchResponse>('search/experts?' + params);
 
-      try {
-        response = await userApi<SearchResponse>(
-          'search/experts?' + params,
-        );
-      } catch {
-        try {
-          const direct = await userApi<PublicExpert[]>(
-            'experts/public?' + new URLSearchParams({ language: locale }),
-          );
-          const seeds = seededExperts(locale);
-          response = {
-            items: direct.map((expert) => {
-              const seeded = seeds.find((item) => item.code === expert.public_id);
-              if (seeded) {
-                return {
-                  ...seeded,
-                  slug: expert.slug || seeded.slug,
-                  profile: {
-                    display_name: expert.display_name || seeded.profile.display_name,
-                    title: expert.title || seeded.profile.title,
-                    short_bio: expert.short_bio || seeded.profile.short_bio,
-                  },
-                };
-              }
-              const portrait = portraitForExpert(expert.public_id);
-              return {
-                code: expert.public_id,
-                slug: expert.slug,
-                ...(portrait ? { portrait } : {}),
-                profile: {
-                  ...(expert.display_name ? { display_name: expert.display_name } : {}),
-                  ...(expert.title ? { title: expert.title } : {}),
-                  ...(expert.short_bio ? { short_bio: expert.short_bio } : {}),
-                },
-                specialties: [],
-                languages: [{ code: locale, level: 'NATIVE' }],
-                services: [],
-              };
-            }),
-            next_offset: null,
-          };
-          if (!response.items.length) throw new Error('EMPTY');
-          setTaxonomy(seededTaxonomy);
-          setLanguages(seededLanguages);
-        } catch {
-          response = {
-            items: seededExperts(locale),
-            next_offset: null,
-          };
-          setTaxonomy(seededTaxonomy);
-          setLanguages(seededLanguages);
-        }
+      if (sequence !== requestSequence.current) return;
+      const rows = offset === 0 ? response.items : [...items, ...response.items];
+      const unique = [...new Map(rows.map((item) => [item.code, item])).values()];
+      setItems(unique);
+      setNext(response.next_offset);
+      if (offset === 0) {
+        setAvailability({});
+        setRatings({});
+        setPresence({});
       }
-
-      setItems(
-        response.items,
-      );
-
-      setNext(
-        response.next_offset,
-      );
-
-      await enrich(
-        response.items,
-      );
-    } catch {
-      const fallback = seededExperts(locale);
-      setItems(fallback);
-      setNext(null);
-      setError('');
-      setTaxonomy(seededTaxonomy);
-      setLanguages(seededLanguages);
-      await enrich(fallback);
+      await enrich(response.items, sequence);
+    } catch (exception) {
+      if (sequence !== requestSequence.current) return;
+      setError(`${t.error} (${(exception as Error).message})`);
     } finally {
-      setBusy(
-        false,
-      );
+      if (sequence === requestSequence.current) setBusy(false);
     }
   }
 
-  const specialties =
-    taxonomy
-      .filter(
-        (item) =>
-          item.active &&
-          item.kind ===
-            'specialty',
+  const specialties = taxonomy.filter((item) => item.active && item.kind === 'specialty');
+
+  const topics = taxonomy.filter((item) => item.active && item.kind === 'category');
+
+  const filtered = useMemo(() => {
+    const priceLimit = maxPrice ? Number(maxPrice) : null;
+
+    const ratingLimit = minimumRating ? Number(minimumRating) : null;
+
+    let result = items.filter((item) => {
+      if (topic && !item.services.some((service) => service.category_id === topic)) return false;
+
+      if (priceLimit !== null) {
+        const price = minimumPrice(item);
+
+        if (!price || price.amount > priceLimit) return false;
+      }
+
+      if (onlineOnly && presence[item.code]?.state !== 'ONLINE') return false;
+
+      if (todayOnly && !availability[item.code]?.available_today) return false;
+
+      if (ratingLimit !== null && (ratings[item.code]?.average ?? 0) < ratingLimit) return false;
+
+      return true;
+    });
+
+    result = [...result];
+
+    if (sort === 'rating') {
+      result.sort((a, b) => (ratings[b.code]?.average ?? -1) - (ratings[a.code]?.average ?? -1));
+    }
+
+    if (sort === 'price') {
+      result.sort(
+        (a, b) =>
+          (minimumPrice(a)?.amount ?? Number.MAX_SAFE_INTEGER) -
+          (minimumPrice(b)?.amount ?? Number.MAX_SAFE_INTEGER),
       );
+    }
 
-  const topics =
-    taxonomy
-      .filter(
-        (item) =>
-          item.active &&
-          item.kind ===
-            'category',
-      );
+    if (sort === 'earliest') {
+      result.sort((a, b) => {
+        const av = availability[a.code]?.earliest?.start_at;
 
-  const filtered =
-    useMemo(
-      () => {
-        const priceLimit =
-          maxPrice
-            ? Number(
-                maxPrice,
-              )
-            : null;
+        const bv = availability[b.code]?.earliest?.start_at;
 
-        const ratingLimit =
-          minimumRating
-            ? Number(
-                minimumRating,
-              )
-            : null;
+        if (!av && !bv) return 0;
 
-        let result =
-          items.filter(
-            (item) => {
-              if (
-                appliedQuery &&
-                !`${item.profile.display_name ?? ''} ${item.profile.title ?? ''} ${item.profile.short_bio ?? ''}`
-                  .toLocaleLowerCase()
-                  .includes(appliedQuery.trim().toLocaleLowerCase())
-              )
-                return false;
+        if (!av) return 1;
 
-              if (
-                spoken &&
-                !item.languages.some((language) => language.code === spoken)
-              )
-                return false;
+        if (!bv) return -1;
 
-              if (
-                specialty &&
-                !item.specialties.some((itemSpecialty) => itemSpecialty.id === specialty)
-              )
-                return false;
+        return Date.parse(av) - Date.parse(bv);
+      });
+    }
 
-              if (
-                topic &&
-                !item.services.some(
-                  (service) =>
-                    service.category_id ===
-                    topic,
-                )
-              )
-                return false;
-
-              if (
-                priceLimit !==
-                null
-              ) {
-                const price =
-                  minimumPrice(
-                    item,
-                  );
-
-                if (
-                  !price ||
-                  price.amount >
-                    priceLimit
-                )
-                  return false;
-              }
-
-              if (
-                onlineOnly &&
-                presence[
-                  item.code
-                ]?.state !==
-                  'ONLINE'
-              )
-                return false;
-
-              if (
-                todayOnly &&
-                !availability[
-                  item.code
-                ]
-                  ?.available_today
-              )
-                return false;
-
-              if (
-                ratingLimit !==
-                null &&
-                (
-                  ratings[
-                    item.code
-                  ]?.average ??
-                  0
-                ) <
-                  ratingLimit
-              )
-                return false;
-
-              return true;
-            },
-          );
-
-        result =
-          [...result];
-
-        if (
-          sort ===
-          'rating'
-        ) {
-          result.sort(
-            (
-              a,
-              b,
-            ) =>
-              (
-                ratings[
-                  b.code
-                ]?.average ??
-                -1
-              ) -
-              (
-                ratings[
-                  a.code
-                ]?.average ??
-                -1
-              ),
-          );
-        }
-
-        if (
-          sort ===
-          'price'
-        ) {
-          result.sort(
-            (
-              a,
-              b,
-            ) =>
-              (
-                minimumPrice(
-                  a,
-                )?.amount ??
-                Number.MAX_SAFE_INTEGER
-              ) -
-              (
-                minimumPrice(
-                  b,
-                )?.amount ??
-                Number.MAX_SAFE_INTEGER
-              ),
-          );
-        }
-
-        if (
-          sort ===
-          'earliest'
-        ) {
-          result.sort(
-            (
-              a,
-              b,
-            ) => {
-              const av =
-                availability[
-                  a.code
-                ]?.earliest
-                  ?.start_at;
-
-              const bv =
-                availability[
-                  b.code
-                ]?.earliest
-                  ?.start_at;
-
-              if (
-                !av &&
-                !bv
-              )
-                return 0;
-
-              if (!av)
-                return 1;
-
-              if (!bv)
-                return -1;
-
-              return (
-                Date.parse(
-                  av,
-                ) -
-                Date.parse(
-                  bv,
-                )
-              );
-            },
-          );
-        }
-
-        return result;
-      },
-      [
-        items,
-        appliedQuery,
-        spoken,
-        specialty,
-        topic,
-        maxPrice,
-        onlineOnly,
-        todayOnly,
-        minimumRating,
-        sort,
-        availability,
-        ratings,
-        presence,
-      ],
-    );
+    return result;
+  }, [
+    items,
+    topic,
+    maxPrice,
+    onlineOnly,
+    todayOnly,
+    minimumRating,
+    sort,
+    availability,
+    ratings,
+    presence,
+  ]);
 
   return (
-    <main
-      id="main"
-      tabIndex={-1}
-      className="expert21"
-    >
+    <main id="main" tabIndex={-1} className="expert21">
       <section className="expert21-hero">
         <div className="expert21-wrap">
-          <span className="expert21-eyebrow">
-            ✦ {t.discoveryEyebrow}
-          </span>
+          <span className="expert21-eyebrow">✦ {t.discoveryEyebrow}</span>
 
-          <h1>
-            {t.title}
-          </h1>
+          <h1>{t.title}</h1>
 
-          <p>
-            {t.discoveryIntro}
-          </p>
+          <p>{t.discoveryIntro}</p>
 
-          <div className="expert21-search">
+          <form
+            className="expert21-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void load(0);
+            }}
+          >
             <Icon name="search" />
 
             <input
-              value={
-                query
-              }
-              maxLength={
-                300
-              }
-              placeholder={
-                t.intent
-              }
-              aria-label={
-                t.intent
-              }
-              onChange={(
-                event,
-              ) =>
-                setQuery(
-                  event
-                    .target
-                    .value,
-                )
-              }
+              value={query}
+              maxLength={300}
+              placeholder={t.intent}
+              aria-label={t.intent}
+              onChange={(event) => setQuery(event.target.value)}
             />
 
-            <button
-              type="button"
-              className="button"
-              disabled={
-                busy
-              }
-              onClick={() =>
-                {
-                  setAppliedQuery(query.trim());
-                  void load(0);
-                }
-              }
-            >
-              {busy
-                ? t.busy
-                : t.search}
+            <button type="submit" className="button" disabled={busy}>
+              {busy ? t.busy : t.search}
             </button>
-          </div>
+          </form>
         </div>
       </section>
 
       <section className="expert21-wrap expert21-layout">
         <aside className="expert21-filters">
           <div className="expert21-filter-head">
-            <strong>
-              {t.filters}
-            </strong>
+            <strong>{t.filters}</strong>
 
             <button
               type="button"
@@ -1049,11 +440,8 @@ export function ExpertDiscovery({
                 setOnlineOnly(false);
                 setTodayOnly(false);
                 setMinimumRating('');
-                setAppliedQuery('');
-                setQuery('');
-                setSort(
-                  'recommended',
-                );
+                setSort('recommended');
+                void load(0, new URLSearchParams({ q: query, spoken_language: '', specialty: '' }));
               }}
             >
               {t.clearFilters}
@@ -1066,41 +454,14 @@ export function ExpertDiscovery({
               {t.spoken}
             </span>
 
-            <select
-              value={
-                spoken
-              }
-              onChange={(
-                event,
-              ) =>
-                setSpoken(
-                  event
-                    .target
-                    .value,
-                )
-              }
-            >
-              <option value="">
-                {t.any}
-              </option>
+            <select value={spoken} onChange={(event) => setSpoken(event.target.value)}>
+              <option value="">{t.any}</option>
 
-              {languages.map(
-                (
-                  language,
-                ) => (
-                  <option
-                    key={
-                      language.code
-                    }
-                    value={
-                      language.code
-                    }
-                  >
-                    {language.native_name ??
-                      language.name_en}
-                  </option>
-                ),
-              )}
+              {languages.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.native_name ?? language.name_en}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -1110,43 +471,14 @@ export function ExpertDiscovery({
               {t.specialty}
             </span>
 
-            <select
-              value={
-                specialty
-              }
-              onChange={(
-                event,
-              ) =>
-                setSpecialty(
-                  event
-                    .target
-                    .value,
-                )
-              }
-            >
-              <option value="">
-                {t.all}
-              </option>
+            <select value={specialty} onChange={(event) => setSpecialty(event.target.value)}>
+              <option value="">{t.all}</option>
 
-              {specialties.map(
-                (
-                  item,
-                ) => (
-                  <option
-                    key={
-                      item.id
-                    }
-                    value={
-                      item.id
-                    }
-                  >
-                    {languageValue(
-                      item.label,
-                      locale,
-                    )}
-                  </option>
-                ),
-              )}
+              {specialties.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {languageValue(item.label, locale)}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -1156,43 +488,14 @@ export function ExpertDiscovery({
               {t.topic}
             </span>
 
-            <select
-              value={
-                topic
-              }
-              onChange={(
-                event,
-              ) =>
-                setTopic(
-                  event
-                    .target
-                    .value,
-                )
-              }
-            >
-              <option value="">
-                {t.all}
-              </option>
+            <select value={topic} onChange={(event) => setTopic(event.target.value)}>
+              <option value="">{t.all}</option>
 
-              {topics.map(
-                (
-                  item,
-                ) => (
-                  <option
-                    key={
-                      item.id
-                    }
-                    value={
-                      item.id
-                    }
-                  >
-                    {languageValue(
-                      item.label,
-                      locale,
-                    )}
-                  </option>
-                ),
-              )}
+              {topics.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {languageValue(item.label, locale)}
+                </option>
+              ))}
             </select>
           </label>
 
@@ -1205,21 +508,9 @@ export function ExpertDiscovery({
             <input
               type="number"
               min="0"
-              value={
-                maxPrice
-              }
-              placeholder={
-                t.anyPrice
-              }
-              onChange={(
-                event,
-              ) =>
-                setMaxPrice(
-                  event
-                    .target
-                    .value,
-                )
-              }
+              value={maxPrice}
+              placeholder={t.anyPrice}
+              onChange={(event) => setMaxPrice(event.target.value)}
             />
           </label>
 
@@ -1230,93 +521,44 @@ export function ExpertDiscovery({
             </span>
 
             <select
-              value={
-                minimumRating
-              }
-              onChange={(
-                event,
-              ) =>
-                setMinimumRating(
-                  event
-                    .target
-                    .value,
-                )
-              }
+              value={minimumRating}
+              onChange={(event) => setMinimumRating(event.target.value)}
             >
-              <option value="">
-                {t.anyRating}
-              </option>
+              <option value="">{t.anyRating}</option>
 
-              <option value="4">
-                4+
-              </option>
+              <option value="4">4+</option>
 
-              <option value="4.5">
-                4.5+
-              </option>
+              <option value="4.5">4.5+</option>
 
-              <option value="4.8">
-                4.8+
-              </option>
+              <option value="4.8">4.8+</option>
             </select>
           </label>
 
           <label className="expert21-check">
             <input
               type="checkbox"
-              checked={
-                onlineOnly
-              }
-              onChange={(
-                event,
-              ) =>
-                setOnlineOnly(
-                  event
-                    .target
-                    .checked,
-                )
-              }
+              checked={onlineOnly}
+              onChange={(event) => setOnlineOnly(event.target.checked)}
             />
 
-            <span>
-              {t.onlineNow}
-            </span>
+            <span>{t.onlineNow}</span>
           </label>
 
           <label className="expert21-check">
             <input
               type="checkbox"
-              checked={
-                todayOnly
-              }
-              onChange={(
-                event,
-              ) =>
-                setTodayOnly(
-                  event
-                    .target
-                    .checked,
-                )
-              }
+              checked={todayOnly}
+              onChange={(event) => setTodayOnly(event.target.checked)}
             />
 
-            <span>
-              {t.availableToday}
-            </span>
+            <span>{t.availableToday}</span>
           </label>
 
           <button
             type="button"
             className="button expert21-filter-submit"
-            disabled={
-              busy
-            }
-            onClick={() =>
-              {
-                setAppliedQuery(query.trim());
-                void load(0);
-              }
-            }
+            disabled={busy}
+            onClick={() => void load(0)}
           >
             {t.applyFilters}
           </button>
@@ -1326,340 +568,196 @@ export function ExpertDiscovery({
           <div className="expert21-results-head">
             <div>
               <strong>
-                {new Intl.NumberFormat(
-                  locale,
-                ).format(
-                  filtered.length,
-                )}{' '}
-                {t.expertsFound}
+                {new Intl.NumberFormat(locale).format(filtered.length)} {t.expertsFound}
               </strong>
 
-              <small>
-                {t.gridFirst}
-              </small>
+              <small>{t.gridFirst}</small>
             </div>
 
             <label>
               {t.sort}
 
-              <select
-                value={
-                  sort
-                }
-                onChange={(
-                  event,
-                ) =>
-                  setSort(
-                    event
-                      .target
-                      .value as Sort,
-                  )
-                }
-              >
-                <option value="recommended">
-                  {t.recommended}
-                </option>
+              <select value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+                <option value="recommended">{t.recommended}</option>
 
-                <option value="earliest">
-                  {t.earliest}
-                </option>
+                <option value="earliest">{t.earliest}</option>
 
-                <option value="rating">
-                  {t.rating}
-                </option>
+                <option value="rating">{t.rating}</option>
 
-                <option value="price">
-                  {t.price}
-                </option>
+                <option value="price">{t.price}</option>
               </select>
             </label>
           </div>
 
           {error && (
-            <p
-              role="alert"
-              className="expert21-error"
-            >
+            <p role="alert" className="expert21-error">
               {error}
             </p>
           )}
 
-          {!busy &&
-            !error &&
-            !filtered.length && (
-              <div className="expert21-empty">
-                <Icon name="search" />
+          {!busy && !error && !filtered.length && (
+            <div className="expert21-empty">
+              <Icon name="search" />
 
-                <strong>
-                  {t.empty}
-                </strong>
+              <strong>{t.empty}</strong>
 
-                <p>
-                  {t.emptyHint}
-                </p>
-              </div>
-            )}
+              <p>{t.emptyHint}</p>
+            </div>
+          )}
 
           <div className="expert21-grid">
-            {filtered.map(
-              (
-                item,
-                index,
-              ) => {
-                const name =
-                  item.profile
-                    .display_name ||
-                  item.profile
-                    .title ||
-                  item.slug;
+            {filtered.map((item, index) => {
+              const name = item.profile.display_name || item.profile.title || item.slug;
 
-                const currentPresence =
-                  presence[
-                    item.code
-                  ]?.state ??
-                  'OFFLINE';
+              const currentPresence = presence[item.code]?.state ?? 'OFFLINE';
 
-                const rating =
-                  ratings[
-                    item.code
-                  ];
+              const rating = ratings[item.code];
 
-                const slot =
-                  availability[
-                    item.code
-                  ];
+              const slot = availability[item.code];
 
-                const price =
-                  minimumPrice(
-                    item,
-                  );
+              const price = minimumPrice(item);
 
-                return (
-                  <article
-                    key={
-                      item.code
-                    }
-                    className={`expert21-card tone-${index % 4}`}
-                  >
-                    <div className="expert21-card-top">
-                      <div className="expert21-avatar">
-                        {(item.portrait ?? portraitForExpert(item.code)) ? (
-                          <img
-                            src={suppliedPortrait((item.portrait ?? portraitForExpert(item.code))!)}
-                            width={134}
-                            height={134}
-                            alt={name}
-                            loading="lazy"
-                          />
-                        ) : initials(name)}
-                      </div>
-
-                      <span
-                        className={`expert21-presence state-${currentPresence.toLowerCase()}`}
-                      >
-                        <i />
-
-                        {currentPresence ===
-                        'ONLINE'
-                          ? t.online
-                          : currentPresence ===
-                              'AWAY'
-                            ? t.away
-                            : t.offline}
-                      </span>
-                    </div>
-
-                    <h2>
-                      {name}
-                    </h2>
-
-                    <p className="expert21-title">
-                      {item.profile
-                        .title ??
-                        ''}
-                    </p>
-
-                    <p className="expert21-bio">
-                      {item.profile
-                        .short_bio ??
-                        ''}
-                    </p>
-
-                    <div className="expert21-rating">
-                      <Icon name="star" />
-
-                      {rating?.average
-                        ? (
-                            <>
-                              <strong>
-                                {rating.average.toFixed(
-                                  1,
-                                )}
-                              </strong>
-
-                              <span>
-                                (
-                                {rating.count}
-                                )
-                              </span>
-                            </>
-                          )
-                        : (
-                            <span>
-                              {t.noRatings}
-                            </span>
-                          )}
-                    </div>
-
-                    {!!item.specialties.length && (
-                      <div className="expert21-tags">
-                        {item.specialties
-                          .slice(
-                            0,
-                            3,
-                          )
-                          .map(
-                            (
-                              current,
-                            ) => (
-                              <span
-                                key={
-                                  current.id
-                                }
-                              >
-                                {languageValue(
-                                  current.label,
-                                  locale,
-                                )}
-                              </span>
-                            ),
-                          )}
-                      </div>
-                    )}
-
-                    <div className="expert21-info">
-                      <span>
-                        <Icon name="globe" />
-
-                        {item.languages.length
-                          ? item.languages
-                              .slice(
-                                0,
-                                4,
-                              )
-                              .map(
-                                (
-                                  language,
-                                ) =>
-                                  languages.find(
-                                    (
-                                      candidate,
-                                    ) =>
-                                      candidate.code ===
-                                      language.code,
-                                  )
-                                    ?.native_name ??
-                                  language.code,
-                              )
-                              .join(
-                                ' · ',
-                              )
-                          : '—'}
-                      </span>
-
-                      <span>
-                        <Icon name="wallet" />
-
-                        {price
-                          ? `${t.from} ${money(
-                              locale,
-                              price.amount,
-                              price.currency,
-                            )}`
-                          : t.priceUnavailable}
-                      </span>
-
-                      <span>
-                        <Icon name="clock" />
-
-                        {slot?.earliest
-                          ? new Intl.DateTimeFormat(
-                              locale,
-                              {
-                                dateStyle:
-                                  'medium',
-
-                                timeStyle:
-                                  'short',
-
-                                timeZone:
-                                  timezone,
-                              },
-                            ).format(
-                              new Date(
-                                slot
-                                  .earliest
-                                  .start_at,
-                              ),
-                            )
-                          : t.noAvailability}
-                      </span>
-                    </div>
-
-                    {slot?.available_today && (
-                      <div className="expert21-today">
-                        <Icon name="check" />
-                        {t.availableToday}
-                      </div>
-                    )}
-
-                    <div className="expert21-card-actions">
-                      <a
-                        className="button secondary compact"
-                        href={`${usersBase}/${locale}/experts/${item.slug}`}
-                      >
-                        {t.viewProfile}
-                      </a>
-
-                      {slot?.earliest ? (
-                        <a
-                          className="button compact"
-                          href={`${usersBase}/${locale}/account/book?expert=${item.code}&service=${slot.earliest.service_id}&start=${encodeURIComponent(
-                            slot
-                              .earliest
-                              .start_at,
-                          )}`}
-                        >
-                          {t.book}
-                        </a>
+              return (
+                <article key={item.code} className={`expert21-card tone-${index % 4}`}>
+                  <div className="expert21-card-top">
+                    <div className="expert21-avatar">
+                      {item.profile.image_id ? (
+                        <ExpertAssetImage id={item.profile.image_id} alt={name} />
+                      ) : portraitForExpert(item.code) ? (
+                        <img
+                          src={suppliedPortrait(portraitForExpert(item.code)!)}
+                          alt={name}
+                          width={84}
+                          height={84}
+                          loading="lazy"
+                        />
                       ) : (
-                        <a
-                          className="button compact"
-                          href={`${usersBase}/${locale}/experts/${item.slug}`}
-                        >
-                          {t.viewTimes}
-                        </a>
+                        initials(name)
                       )}
                     </div>
-                  </article>
-                );
-              },
-            )}
+
+                    <span className={`expert21-presence state-${currentPresence.toLowerCase()}`}>
+                      <i />
+
+                      {currentPresence === 'ONLINE'
+                        ? t.online
+                        : currentPresence === 'AWAY'
+                          ? t.away
+                          : t.offline}
+                    </span>
+                  </div>
+
+                  <h2>{name}</h2>
+
+                  <p className="expert21-title">{item.profile.title ?? ''}</p>
+
+                  <p className="expert21-bio">{item.profile.short_bio ?? ''}</p>
+
+                  <div className="expert21-rating">
+                    <Icon name="star" />
+
+                    {rating?.average ? (
+                      <>
+                        <strong>{rating.average.toFixed(1)}</strong>
+
+                        <span>({rating.count})</span>
+                      </>
+                    ) : (
+                      <span>{t.noRatings}</span>
+                    )}
+                  </div>
+
+                  {!!item.specialties.length && (
+                    <div className="expert21-tags">
+                      {item.specialties.slice(0, 3).map((current) => (
+                        <span key={current.id}>{languageValue(current.label, locale)}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="expert21-info">
+                    <span>
+                      <Icon name="globe" />
+
+                      {item.languages.length
+                        ? item.languages
+                            .slice(0, 4)
+                            .map(
+                              (language) =>
+                                languages.find((candidate) => candidate.code === language.code)
+                                  ?.native_name ?? language.code,
+                            )
+                            .join(' · ')
+                        : '—'}
+                    </span>
+
+                    <span>
+                      <Icon name="wallet" />
+
+                      {price
+                        ? `${t.from} ${money(locale, price.amount, price.currency)}`
+                        : t.priceUnavailable}
+                    </span>
+
+                    <span>
+                      <Icon name="clock" />
+
+                      {slot?.earliest
+                        ? new Intl.DateTimeFormat(locale, {
+                            dateStyle: 'medium',
+
+                            timeStyle: 'short',
+
+                            timeZone: timezone,
+                          }).format(new Date(slot.earliest.start_at))
+                        : t.noAvailability}
+                    </span>
+                  </div>
+
+                  {slot?.available_today && (
+                    <div className="expert21-today">
+                      <Icon name="check" />
+                      {t.availableToday}
+                    </div>
+                  )}
+
+                  <div className="expert21-card-actions">
+                    <a
+                      className="button secondary compact"
+                      href={`${usersBase}/${locale}/experts/${item.slug}`}
+                    >
+                      {t.viewProfile}
+                    </a>
+
+                    {slot?.earliest ? (
+                      <a
+                        className="button compact"
+                        href={`${usersBase}/${locale}/account/book?expert=${item.code}&service=${slot.earliest.service_id}&start=${encodeURIComponent(
+                          slot.earliest.start_at,
+                        )}`}
+                      >
+                        {t.book}
+                      </a>
+                    ) : (
+                      <a
+                        className="button compact"
+                        href={`${usersBase}/${locale}/experts/${item.slug}`}
+                      >
+                        {t.viewTimes}
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
 
-          {next !==
-            null && (
+          {next !== null && (
             <button
               type="button"
               className="button secondary expert21-more"
-              disabled={
-                busy
-              }
-              onClick={() =>
-                void load(
-                  next,
-                )
-              }
+              disabled={busy}
+              onClick={() => void load(next)}
             >
               {t.next}
             </button>

@@ -2,16 +2,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './icons';
 import { ArtworkIcon, designAsset, suppliedPortrait } from './design-assets';
+import { portraitForExpert } from './expert-portraits';
 import { redesignCopy } from './redesign-copy';
 import { userApi } from './users-client';
 import { ExpertAssetImage } from './scholars';
 import { languageValue } from './localization-runtime';
 import type { Locale } from './messages';
-import {
-  portraitForExpert,
-  seededEvents,
-  seededExperts,
-} from './seeded-public-data';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 const href = (locale: string, path = '') => `${base}/${locale}${path ? '/' + path : ''}`;
@@ -49,7 +45,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState('');
-  const [language, setLanguage] = useState('');
+  const [language, setLanguage] = useState<string>(locale);
   const [status, setStatus] = useState('');
   const [date, setDate] = useState('');
   const expertsRail = useRef<HTMLDivElement>(null);
@@ -63,40 +59,23 @@ export function HomeExperience({ locale }: { locale: Locale }) {
     let active = true;
     setLoading(true);
     setError(false);
+    setLanguage(locale);
     void Promise.allSettled([
-      userApi<Session[]>(
-        'events/public?' + new URLSearchParams({ language: locale, limit: '50' }),
-      ),
+      userApi<Session[]>('events/public?' + new URLSearchParams({ limit: '50' })),
       userApi<Taxon[]>('taxonomy'),
       userApi<Language[]>('languages'),
       userApi<Presenter[]>('experts/public?' + new URLSearchParams({ language: locale })),
     ]).then((results) => {
       if (!active) return;
-      if (
-        results[0].status === 'fulfilled' &&
-        Array.isArray(results[0].value) &&
-        results[0].value.length
-      )
+      if (results[0].status === 'fulfilled' && Array.isArray(results[0].value))
         setSessions(results[0].value);
-      else setSessions(seededEvents(locale));
+      else setError(true);
       if (results[1].status === 'fulfilled' && Array.isArray(results[1].value))
         setTaxons(results[1].value);
       if (results[2].status === 'fulfilled' && Array.isArray(results[2].value))
         setLanguages(results[2].value);
-      if (
-        results[3].status === 'fulfilled' &&
-        Array.isArray(results[3].value) &&
-        results[3].value.length
-      )
+      if (results[3].status === 'fulfilled' && Array.isArray(results[3].value))
         setPresenters(results[3].value);
-      else
-        setPresenters(
-          seededExperts(locale).map((expert) => ({
-            public_id: expert.code,
-            slug: expert.slug,
-            ...expert.profile,
-          })),
-        );
       setLoading(false);
     });
     return () => {
@@ -119,7 +98,10 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   const filtered = useMemo(() => {
     const topicLabel = taxons.find((item) => item.id === topic)?.label;
     return source.filter((item) => {
-      const haystack = normalized(`${item.title} ${item.description} ${item.presenter_code}`);
+      const presenter = presenters.find((expert) => expert.public_id === item.presenter_code);
+      const haystack = normalized(
+        `${item.title} ${item.description} ${item.presenter_code} ${presenter?.display_name ?? ''}`,
+      );
       if (query && !haystack.includes(normalized(query.trim()))) return false;
       if (topicLabel && !haystack.includes(normalized(languageValue(topicLabel, locale))))
         return false;
@@ -134,7 +116,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
       }
       return true;
     });
-  }, [source, taxons, topic, query, language, status, date, now, locale]);
+  }, [source, presenters, taxons, topic, query, language, status, date, now, locale]);
   const reset = () => {
     setQuery('');
     setTopic('');
@@ -175,11 +157,14 @@ export function HomeExperience({ locale }: { locale: Locale }) {
   ];
   const featuredExperts: Presenter[] = presenters.length
     ? presenters.slice(0, 12)
-    : seededExperts(locale).map((expert) => ({
-        public_id: expert.code,
-        slug: expert.slug,
-        ...expert.profile,
-      }));
+    : preview
+      ? t.expertRoles.map((role, index) => ({
+          public_id: `featured-${index}`,
+          display_name: t.featuredExpert,
+          title: role,
+          short_bio: t.expertFallbackBio,
+        }))
+      : [];
   const moveExperts = (direction: number) => {
     expertsRail.current?.scrollBy({
       left: direction * (locale === 'fa' ? -360 : 360),
@@ -297,10 +282,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
         </form>
       </section>
 
-      <section
-        className="v24-wrap v24-section v24-experts"
-        aria-labelledby="v24-experts-title"
-      >
+      <section className="v24-wrap v24-section v24-experts" aria-labelledby="v24-experts-title">
         <div className="v24-section-head">
           <div>
             <h2 id="v24-experts-title">
@@ -310,11 +292,7 @@ export function HomeExperience({ locale }: { locale: Locale }) {
             <p>{t.expertsSubtitle}</p>
           </div>
           <div className="v24-experts-actions">
-            <button
-              type="button"
-              onClick={() => moveExperts(-1)}
-              aria-label={t.previousExperts}
-            >
+            <button type="button" onClick={() => moveExperts(-1)} aria-label={t.previousExperts}>
               <Icon name="arrow" className="direction-icon v24-arrow-back" />
             </button>
             <button type="button" onClick={() => moveExperts(1)} aria-label={t.nextExperts}>
@@ -341,12 +319,12 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                     src={suppliedPortrait(portraitForExpert(expert.public_id)!)}
                     width={320}
                     height={360}
-                    alt={expert.display_name ?? ''}
+                    alt=""
                     loading="lazy"
                   />
                 ) : (
-                  <span className="v24-expert-initials" aria-hidden="true">
-                    {(expert.display_name ?? t.featuredExpert).trim().slice(0, 1)}
+                  <span className="v24-neutral-avatar" aria-hidden="true">
+                    <Icon name="user" />
                   </span>
                 )}
                 <i aria-hidden="true">✓</i>
@@ -424,29 +402,28 @@ export function HomeExperience({ locale }: { locale: Locale }) {
                           loading="lazy"
                         />
                       ) : presenters.find((p) => p.public_id === item.presenter_code)?.image_id ? (
-                          <ExpertAssetImage
-                            id={
-                              presenters.find((p) => p.public_id === item.presenter_code)
-                                ?.image_id ?? null
-                            }
-                            alt={
-                              presenters.find((p) => p.public_id === item.presenter_code)
-                                ?.display_name ?? ''
-                            }
-                          />
+                        <ExpertAssetImage
+                          id={
+                            presenters.find((p) => p.public_id === item.presenter_code)?.image_id ??
+                            null
+                          }
+                          alt={
+                            presenters.find((p) => p.public_id === item.presenter_code)
+                              ?.display_name ?? ''
+                          }
+                        />
                       ) : portraitForExpert(item.presenter_code) ? (
                         <img
                           src={suppliedPortrait(portraitForExpert(item.presenter_code)!)}
                           width={200}
                           height={250}
-                          alt={
-                            presenters.find((p) => p.public_id === item.presenter_code)
-                              ?.display_name ?? ''
-                          }
+                          alt=""
                           loading="lazy"
                         />
                       ) : (
-                        <ArtworkIcon number={47} />
+                        <span className="v24-neutral-avatar" aria-hidden="true">
+                          <Icon name="user" />
+                        </span>
                       )}
                     </div>
                     <div className="v24-session-intro">

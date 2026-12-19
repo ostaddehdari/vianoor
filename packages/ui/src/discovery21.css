@@ -1475,3 +1475,6 @@ html[data-theme='dark']
       1fr;
   }
 }
+
+/* Vianoor site repair 2026-10-09 */
+.expert21-avatar img { width:100%; height:100%; object-fit:cover; border-radius:inherit; }

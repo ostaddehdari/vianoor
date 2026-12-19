@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream';
+import { publicDirectorySearch, publicSearchInput } from './public-discovery.js';
 import {
   internalRouter,
   endpoint,
@@ -73,6 +74,22 @@ export function usersProxy() {
           /^\/files\/public\/[a-f0-9-]+$/.test(req.path) ||
           (req.path === '/taxonomy' && req.query.admin !== '1'));
       if (!publicRead) await principal(req);
+      if (req.method === 'GET' && req.path === '/search/experts') {
+        const input = publicSearchInput.parse(req.query);
+        if (!input.q) {
+          res.json({ data: await publicDirectorySearch(req.query) });
+          return;
+        }
+        try {
+          const data = await internalCall(owner, '/api/v2' + req.url);
+          res.json({ data });
+        } catch (error) {
+          if (error instanceof ServiceError && error.status < 500 && error.status !== 404)
+            throw error;
+          res.json({ data: await publicDirectorySearch(req.query) });
+        }
+        return;
+      }
       if (req.method === 'GET' && /^\/files\/recordings\/[a-f0-9-]{36}\/stream$/.test(req.path)) {
         const target = process.env.FILE_SERVICE_URL,
           key = process.env.AUTH_INTERNAL_KEY;
